@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ستور | لوحة التحكم</title>
+<title>AFRI Store | لوحة التحكم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 /* ============ المتغيرات العامة ============ */
 :root{
-  --primary:#6366f1;
-  --primary-2:#8b5cf6;
-  --primary-soft:#eef2ff;
+  --primary:#0078D7; /* أزرق AFRI Store */
+  --primary-2:#005A9E;
+  --primary-soft:#e6f2fa;
   --success:#10b981;
   --success-soft:#ecfdf5;
   --danger:#ef4444;
@@ -48,6 +48,43 @@ body{
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;outline:none}
 a{text-decoration:none;color:inherit}
 
+/* ============ شاشة تسجيل الدخول ============ */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, #0078D7 0%, #005A9E 100%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+#loginScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.login-card {
+  background: #fff; width: 100%; max-width: 420px; border-radius: 24px;
+  padding: 40px 30px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+  text-align: center; animation: slideUp 0.5s cubic-bezier(.4,0,.2,1);
+}
+.login-logo {
+  width: 100px; height: 100px; margin: 0 auto 20px;
+  background: #0078D7; border-radius: 50%; padding: 10px;
+  box-shadow: 0 10px 25px -5px rgba(0,120,215,0.5);
+}
+.login-logo svg { width: 100%; height: 100%; }
+.login-card h2 { font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+.login-card p { font-size: 13px; color: #64748b; margin-bottom: 30px; }
+.login-field { text-align: right; margin-bottom: 20px; }
+.login-field label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+.login-field input {
+  width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid #e2e8f0;
+  font-size: 14px; transition: 0.2s; background: #f8fafc;
+}
+.login-field input:focus { border-color: #0078D7; background: #fff; box-shadow: 0 0 0 4px rgba(0,120,215,0.1); }
+.login-btn {
+  width: 100%; padding: 15px; border-radius: 12px; border: none;
+  background: linear-gradient(135deg, #0078D7, #005A9E); color: #fff;
+  font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s;
+  box-shadow: 0 10px 20px -5px rgba(0,120,215,0.4);
+  margin-top: 10px;
+}
+.login-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 25px -5px rgba(0,120,215,0.5); }
+
 /* ============ شاشة التحميل الافتراضية ============ */
 .loader-wrapper{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -74,10 +111,11 @@ a{text-decoration:none;color:inherit}
 }
 .brand-logo{
   width:44px;height:44px;border-radius:13px;flex-shrink:0;
-  background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;
-  box-shadow:0 8px 20px -6px rgba(99,102,241,.7);
+  background:#fff; /* خلفية بيضاء للشعار */
+  display:grid;place-items:center; padding: 4px;
+  box-shadow:0 8px 20px -6px rgba(0,120,215,.7);
 }
+.brand-logo svg { width: 100%; height: 100%; }
 .brand h1{color:#fff;font-size:17px;font-weight:700;line-height:1.2}
 .brand span{color:#64748b;font-size:11px;font-weight:500}
 .nav{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
@@ -95,7 +133,7 @@ a{text-decoration:none;color:inherit}
 .nav-item:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
 .nav-item.active{
   background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  color:#fff;box-shadow:0 10px 24px -8px rgba(99,102,241,.8);
+  color:#fff;box-shadow:0 10px 24px -8px rgba(0,120,215,.8);
 }
 .nav-item .badge-dot{
   margin-right:auto;background:var(--danger);color:#fff;font-size:10px;
@@ -152,6 +190,14 @@ a{text-decoration:none;color:inherit}
   padding:8px 14px;border-radius:11px;background:var(--primary-soft);
   color:var(--primary);font-size:12px;font-weight:600;white-space:nowrap;
 }
+.logout-btn {
+  background: var(--danger-soft); color: var(--danger); border: none; 
+  padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600;
+  display: flex; align-items: center; gap: 6px; font-size: 12px; transition: 0.2s;
+}
+.logout-btn:hover { background: #fee2e2; }
+.logout-btn svg { width: 16px; height: 16px; stroke: var(--danger); }
+
 .content{padding:26px;flex:1}
 
 /* ============ عناصر عامة ============ */
@@ -164,8 +210,8 @@ a{text-decoration:none;color:inherit}
   font-weight:600;font-size:13px;transition:.18s;white-space:nowrap;
 }
 .btn svg{width:16px;height:16px;stroke-width:2.2}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 8px 20px -6px rgba(99,102,241,.6)}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 26px -8px rgba(99,102,241,.7)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 8px 20px -6px rgba(0,120,215,.6)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 26px -8px rgba(0,120,215,.7)}
 .btn-ghost{background:#fff;border:1px solid var(--border);color:var(--text)}
 .btn-ghost:hover{background:var(--bg)}
 .btn-danger{background:var(--danger-soft);color:var(--danger)}
@@ -419,12 +465,66 @@ tbody tr:hover{background:#fafbfe}
 </head>
 <body>
 
+<!-- ============ شاشة تسجيل الدخول ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <!-- شعار AFRI Store (SVG) -->
+      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="96" stroke="#ffffff" stroke-width="6" fill="#0078D7"/>
+        <path d="M 50 40 Q 100 35 150 40 Q 160 45 150 50 L 50 50 Z" fill="#ffffff"/>
+        <path d="M 50 60 Q 100 50 140 60 Q 155 65 145 70 L 50 70 Z" fill="#ffffff"/>
+        <path d="M 50 80 Q 100 65 130 80 Q 150 85 140 90 L 50 90 Z" fill="#ffffff"/>
+        <path d="M 50 100 Q 100 80 120 100 Q 150 105 140 110 L 50 110 Z" fill="#ffffff"/>
+        <path d="M 50 120 Q 100 95 110 120 Q 150 125 140 130 L 50 130 Z" fill="#ffffff"/>
+        <path d="M 50 140 Q 100 115 100 140 Q 150 145 140 150 L 50 150 Z" fill="#ffffff"/>
+        <path d="M 50 160 Q 100 140 90 160 Q 150 165 140 170 L 50 170 Z" fill="#ffffff"/>
+        <path d="M 50 180 Q 100 170 150 180 Q 160 185 150 190 L 50 190 Z" fill="#ffffff"/>
+        <circle cx="160" cy="60" r="8" fill="#ffffff"/>
+        <circle cx="165" cy="85" r="8" fill="#ffffff"/>
+        <circle cx="170" cy="110" r="8" fill="#ffffff"/>
+        <circle cx="165" cy="135" r="8" fill="#ffffff"/>
+        <circle cx="160" cy="160" r="8" fill="#ffffff"/>
+      </svg>
+    </div>
+    <h2>AFRI Store</h2>
+    <p>مرحباً بك، يرجى تسجيل الدخول للمتابعة</p>
+    <div class="login-field">
+      <label>اسم المستخدم</label>
+      <input type="text" id="loginUser" placeholder="مدير النظام" value="admin">
+    </div>
+    <div class="login-field">
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" placeholder="••••••••" value="123456">
+    </div>
+    <button class="login-btn" onclick="doLogin()">دخول</button>
+  </div>
+</div>
+
 <!-- ============ الشريط الجانبي ============ -->
 <aside class="sidebar" id="sidebar">
   <div class="brand">
-    <div class="brand-logo">س</div>
+    <div class="brand-logo">
+      <!-- شعار AFRI Store (SVG) -->
+      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="96" stroke="#0078D7" stroke-width="6" fill="#ffffff"/>
+        <path d="M 50 40 Q 100 35 150 40 Q 160 45 150 50 L 50 50 Z" fill="#0078D7"/>
+        <path d="M 50 60 Q 100 50 140 60 Q 155 65 145 70 L 50 70 Z" fill="#0078D7"/>
+        <path d="M 50 80 Q 100 65 130 80 Q 150 85 140 90 L 50 90 Z" fill="#0078D7"/>
+        <path d="M 50 100 Q 100 80 120 100 Q 150 105 140 110 L 50 110 Z" fill="#0078D7"/>
+        <path d="M 50 120 Q 100 95 110 120 Q 150 125 140 130 L 50 130 Z" fill="#0078D7"/>
+        <path d="M 50 140 Q 100 115 100 140 Q 150 145 140 150 L 50 150 Z" fill="#0078D7"/>
+        <path d="M 50 160 Q 100 140 90 160 Q 150 165 140 170 L 50 170 Z" fill="#0078D7"/>
+        <path d="M 50 180 Q 100 170 150 180 Q 160 185 150 190 L 50 190 Z" fill="#0078D7"/>
+        <circle cx="160" cy="60" r="8" fill="#0078D7"/>
+        <circle cx="165" cy="85" r="8" fill="#0078D7"/>
+        <circle cx="170" cy="110" r="8" fill="#0078D7"/>
+        <circle cx="165" cy="135" r="8" fill="#0078D7"/>
+        <circle cx="160" cy="160" r="8" fill="#0078D7"/>
+      </svg>
+    </div>
     <div>
-      <h1>ستور</h1>
+      <h1>AFRI Store</h1>
       <span>نظام إدارة المتاجر</span>
     </div>
   </div>
@@ -455,7 +555,6 @@ tbody tr:hover{background:#fafbfe}
       <span>العملاء</span>
     </div>
     
-    <!-- قسم العروض الجديد -->
     <div class="nav-label">التسويق</div>
     <div class="nav-item" data-page="offers">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5 21 11l-9.5 9.5-7.5-1-1-7.5z"/><circle cx="8" cy="8" r="1.5"/></svg>
@@ -475,17 +574,17 @@ tbody tr:hover{background:#fafbfe}
 
   <div class="sidebar-foot">
     <div class="user-chip">
-      <div class="avatar">مد</div>
+      <div class="avatar" style="background: #0078D7;">AF</div>
       <div>
         <div class="u-name">مدير المتجر</div>
-        <div class="u-role">صلاحيات كاملة</div>
+        <div class="u-role">AFRI Store</div>
       </div>
     </div>
   </div>
 </aside>
 
 <!-- ============ المنطقة الرئيسية ============ -->
-<div class="main">
+<div class="main" id="mainApp" style="display:none;">
   <header class="topbar">
     <button class="menu-btn" id="menuBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
@@ -502,8 +601,9 @@ tbody tr:hover{background:#fafbfe}
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="notif-dot" id="notifDot" style="display:none"></span>
       </button>
-      <button class="icon-btn" title="الإعدادات" onclick="navigate('settings')">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <button class="logout-btn" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        خروج
       </button>
     </div>
   </header>
@@ -784,9 +884,43 @@ tbody tr:hover{background:#fafbfe}
 
 <script>
 /* ==========================================================
+   نظام تسجيل الدخول
+   ========================================================== */
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  
+  if (user === 'admin' && pass === '123456') {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').style.display = 'flex';
+    // حفظ حالة تسجيل الدخول في الجلسة
+    sessionStorage.setItem('afri_logged_in', 'true');
+    initApp(); // بدء التطبيق
+  } else {
+    alert('خطأ في اسم المستخدم أو كلمة المرور!\n(الافتراضي: admin / 123456)');
+  }
+}
+
+function doLogout() {
+  if(confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+    sessionStorage.removeItem('afri_logged_in');
+    location.reload();
+  }
+}
+
+// التحقق من الجلسة عند التحميل
+window.addEventListener('load', () => {
+  if(sessionStorage.getItem('afri_logged_in') === 'true') {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').style.display = 'flex';
+    initApp();
+  }
+});
+
+/* ==========================================================
    قاعدة البيانات المحلية
    ========================================================== */
-const STORAGE_KEY = 'store_dashboard_v1';
+const STORAGE_KEY = 'afri_store_db_v1';
 let db = { products:[], invoices:[], purchases:[], customers:[], offers:[], settings:{} };
 let charts = {};
 let currentPage = 'dashboard';
@@ -797,7 +931,7 @@ const fmt = n => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits:2
 const fmtInt = n => Number(n || 0).toLocaleString('en-US');
 
 function seedData(){
-  db.settings = { store:'متجر النخبة', currency:'ر.س', tax:15, lowStock:10, phone:'0500000000', address:'الرياض - المملكة العربية السعودية' };
+  db.settings = { store:'AFRI Store', currency:'ر.س', tax:15, lowStock:10, phone:'0500000000', address:'الرياض - المملكة العربية السعودية' };
 
   db.products = [
     {id:uid(),name:'هاتف ذكي Galaxy X20',barcode:'1000001',cat:'إلكترونيات',price:2499,cost:1900,qty:24,min:5},
@@ -889,7 +1023,7 @@ function load(){
         purchases: parsed.purchases || [],
         customers: parsed.customers || [],
         offers: parsed.offers || [],
-        settings: parsed.settings || { store:'متجر النخبة', currency:'ر.س', tax:15, lowStock:10, phone:'0500000000', address:'الرياض - المملكة العربية السعودية' }
+        settings: parsed.settings || { store:'AFRI Store', currency:'ر.س', tax:15, lowStock:10, phone:'0500000000', address:'الرياض - المملكة العربية السعودية' }
       };
       if(!db.products.length && !db.invoices.length) { seedData(); save(); }
     }
@@ -1146,14 +1280,14 @@ function afterDashboard(){
     const ctx1 = document.getElementById('salesChart');
     if(ctx1 && typeof Chart !== 'undefined'){
       const g = ctx1.getContext('2d').createLinearGradient(0, 0, 0, 260);
-      g.addColorStop(0, 'rgba(99,102,241,.28)');
-      g.addColorStop(1, 'rgba(99,102,241,0)');
+      g.addColorStop(0, 'rgba(0,120,215,.28)');
+      g.addColorStop(1, 'rgba(0,120,215,0)');
       charts.sales = new Chart(ctx1, {
         type: 'line',
         data: { labels, datasets: [{
           label: 'المبيعات', data, fill: true, backgroundColor: g,
-          borderColor: '#6366f1', borderWidth: 2.6, tension: .38,
-          pointBackgroundColor: '#fff', pointBorderColor: '#6366f1',
+          borderColor: '#0078D7', borderWidth: 2.6, tension: .38,
+          pointBackgroundColor: '#fff', pointBorderColor: '#0078D7',
           pointBorderWidth: 2.5, pointRadius: 4.5, pointHoverRadius: 6
         }]},
         options: {
@@ -1192,7 +1326,7 @@ function afterDashboard(){
           labels: catLabels.length ? catLabels : ['لا توجد بيانات'],
           datasets: [{
             data: catData.length ? catData : [1],
-            backgroundColor: ['#6366f1','#8b5cf6','#10b981','#f59e0b','#3b82f6','#ef4444'],
+            backgroundColor: ['#0078D7','#005A9E','#10b981','#f59e0b','#3b82f6','#ef4444'],
             borderWidth: 3, borderColor: '#fff', hoverOffset: 8
           }]
         },
@@ -1440,7 +1574,7 @@ function viewInvoices(){
             <td class="cell-strong">${i.number}</td>
             <td>
               <div class="prod-cell">
-                <div class="prod-ico" style="background:#f5f3ff;color:#8b5cf6">${i.customerName.charAt(0)}</div>
+                <div class="prod-ico" style="background:#e6f2fa;color:#0078D7">${i.customerName.charAt(0)}</div>
                 <div>${i.customerName}</div>
               </div>
             </td>
@@ -1628,8 +1762,8 @@ function printInvoice(id){
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:'Cairo',sans-serif;padding:40px;color:#0f172a;font-size:13px}
-    .head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:22px;border-bottom:3px solid #6366f1;margin-bottom:26px}
-    .store{font-size:24px;font-weight:800;color:#6366f1}
+    .head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:22px;border-bottom:3px solid #0078D7;margin-bottom:26px}
+    .store{font-size:24px;font-weight:800;color:#0078D7}
     .store-sub{color:#64748b;font-size:12px;margin-top:4px}
     .inv-num{text-align:left}
     .inv-num h2{font-size:20px;font-weight:800}
@@ -1639,7 +1773,7 @@ function printInvoice(id){
     .meta-box .lbl{color:#64748b;font-size:11px;font-weight:700;margin-bottom:5px}
     .meta-box .val{font-weight:700;font-size:13.5px}
     table{width:100%;border-collapse:collapse;margin-bottom:22px}
-    th{background:#6366f1;color:#fff;padding:11px 14px;text-align:right;font-size:12px;font-weight:700}
+    th{background:#0078D7;color:#fff;padding:11px 14px;text-align:right;font-size:12px;font-weight:700}
     th:first-child{border-radius:0 8px 0 0}th:last-child{border-radius:8px 0 0 0}
     td{padding:11px 14px;border-bottom:1px solid #e2e8f0;font-size:12.5px}
     tr:nth-child(even) td{background:#f8fafc}
@@ -1647,7 +1781,7 @@ function printInvoice(id){
     .trow{display:flex;justify-content:space-between;padding:6px 0;color:#64748b;font-size:12.5px}
     .trow b{color:#0f172a}
     .trow.grand{border-top:2px solid #e2e8f0;margin-top:8px;padding-top:12px;font-size:16px;font-weight:800;color:#0f172a}
-    .trow.grand b{color:#6366f1;font-size:18px}
+    .trow.grand b{color:#0078D7;font-size:18px}
     .foot{margin-top:40px;padding-top:18px;border-top:1px dashed #cbd5e1;text-align:center;color:#94a3b8;font-size:11.5px}
     .stamp{display:inline-block;padding:6px 16px;border:2px solid #10b981;color:#10b981;border-radius:8px;font-weight:800;font-size:12px;margin-top:10px}
     @media print{body{padding:16px}}
@@ -1977,10 +2111,9 @@ function deleteCustomer(id){
 }
 
 /* ==========================================================
-   صفحة: العروض والمنشورات (جديد)
+   صفحة: العروض والمنشورات
    ========================================================== */
 function viewOffers(){
-  // جلب جميع العروض المنشورة وترتيبها من الأحدث
   const list = db.offers.slice().sort((a,b) => b.createdAt - a.createdAt);
 
   return `
@@ -1994,7 +2127,6 @@ function viewOffers(){
 
   ${list.length ? `<div class="offers-grid">
     ${list.map(o => {
-      // استخدام الصورة الأساسية أو صورة بديلة
       const mainImg = o.images && o.images[0] ? o.images[0] : 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80';
       return `
       <div class="offer-card">
@@ -2029,12 +2161,10 @@ function openOfferModal(id){
   const titleEl = document.getElementById('offerModalTitle');
   titleEl.textContent = isEdit ? 'تعديل عرض منشور' : 'نشر عرض جديد';
 
-  // ملء قائمة المنتجات من المخزون
   const productSelect = document.getElementById('oProduct');
   productSelect.innerHTML = `<option value="">-- اختر منتجاً من المخزون --</option>` + 
     db.products.map(p => `<option value="${p.id}">${p.name} (متوفر: ${p.qty})</option>`).join('');
 
-  // تصفير الحقول
   document.getElementById('oId').value = '';
   document.getElementById('oDesc').value = '';
   
@@ -2054,7 +2184,6 @@ function openOfferModal(id){
     productSelect.value = o.productId;
     document.getElementById('oDesc').value = o.desc;
 
-    // تحميل الصور إن وجدت
     if(o.images) {
       if(o.images[0]) setPreviewImg('imgMain', 'previewMainText', o.images[0]);
       if(o.images[1]) setPreviewImg('imgOpt1', 'previewOpt1Text', o.images[1]);
@@ -2066,7 +2195,6 @@ function openOfferModal(id){
 }
 
 function loadProductSpecs(){
-  // يمكن استخدام هذه الدالة لملء الوصف تلقائياً من بيانات المنتج
   const pid = document.getElementById('oProduct').value;
   if(!pid) return;
   const p = db.products.find(x => x.id === pid);
@@ -2104,11 +2232,9 @@ function saveOffer() {
   const opt1Img = document.getElementById('imgOpt1').src;
   const opt2Img = document.getElementById('imgOpt2').src;
 
-  // التحقق من الشروط
   if(!productId) return toast('يجب اختيار منتج من المخزون', 'error');
   if(!desc) return toast('يجب كتابة وصف أو مواصفات للعرض', 'error');
   
-  // التحقق من وجود صورة الواجهة (تأكد من أنها ليست صفحة فارغة)
   const hasMainImage = mainImg && mainImg.startsWith('data:image') || (mainImg.startsWith('http'));
   if(!hasMainImage || mainImg === window.location.href) {
     return toast('يجب إضافة صورة الواجهة للعرض', 'error');
@@ -2117,7 +2243,6 @@ function saveOffer() {
   const p = db.products.find(x => x.id === productId);
   if(!p) return toast('المنتج غير موجود', 'error');
 
-  // الصور كـ Array (الأساسية + الاختيارية)
   const images = [
     mainImg,
     opt1Img.startsWith('data:image') || opt1Img.startsWith('http') ? opt1Img : '',
@@ -2125,7 +2250,6 @@ function saveOffer() {
   ];
 
   if (id) {
-    // تعديل عرض موجود
     const idx = db.offers.findIndex(x => x.id === id);
     if (idx !== -1) {
       db.offers[idx] = {
@@ -2135,7 +2259,6 @@ function saveOffer() {
       toast('تم تعديل العرض بنجاح');
     }
   } else {
-    // إنشاء عرض جديد
     db.offers.push({
       id: uid(),
       productId,
@@ -2254,7 +2377,7 @@ function viewReports(){
               <span style="font-size:12px;color:var(--muted)">${fmt(val)} (${pct.toFixed(1)}%)</span>
             </div>
             <div style="height:7px;background:#f1f5f9;border-radius:7px;overflow:hidden">
-              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#6366f1,#8b5cf6);border-radius:7px"></div>
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#0078D7,#005A9E);border-radius:7px"></div>
             </div>
           </div>`;
         }).join('') : emptyState('لا توجد بيانات','لا توجد مبيعات مسجلة')}
@@ -2290,8 +2413,8 @@ function afterReports(){
     if(!ctx || typeof Chart === 'undefined') return;
     
     const g = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
-    g.addColorStop(0, 'rgba(99,102,241,.75)');
-    g.addColorStop(1, 'rgba(139,92,246,.35)');
+    g.addColorStop(0, 'rgba(0,120,215,.75)');
+    g.addColorStop(1, 'rgba(0,90,158,.35)');
 
     charts.report = new Chart(ctx, {
       type: 'bar',
@@ -2399,7 +2522,7 @@ function exportData(){
   const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `store-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `afri-store-backup-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   toast('تم تصدير النسخة الاحتياطية');
 }
@@ -2435,16 +2558,17 @@ function showNotifications(){
 }
 
 /* ==========================================================
-   الإقلاع الآمن (معالجة الأخطاء)
+   الإقلاع الآمن 
    ========================================================== */
-function init() {
+function initApp() {
   try {
-    load(); // تحميل البيانات مع تأمين احتياطي
+    load(); 
 
     const d = new Date();
-    document.getElementById('todayChip').textContent = d.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    const dateChip = document.getElementById('todayChip');
+    if(dateChip) dateChip.textContent = d.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 
-    // ربط الأحداث هنا لضمان تحميل عناصر DOM بالكامل
+    // ربط الأحداث
     document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => navigate(n.dataset.page)));
     document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
 
@@ -2464,9 +2588,8 @@ function init() {
       if(e.key === 'Escape') document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
     });
 
-    render(); // بدء عرض المحتوى
+    render(); 
   } catch (err) {
-    // رسالة خطأ واضحة بدلاً من الشاشة البيضاء
     document.getElementById('content').innerHTML = `
       <div style="padding:40px 20px;text-align:center;color:#ef4444;direction:rtl;background:#fff;border-radius:16px;margin:20px;box-shadow:0 4px 6px rgba(0,0,0,0.05)">
         <h2 style="font-size:18px;margin-bottom:10px;">عذراً، حدث خطأ في النظام</h2>
@@ -2475,13 +2598,6 @@ function init() {
       </div>`;
     console.error(err);
   }
-}
-
-// التأكد من تحميل DOM قبل التشغيل
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
 }
 </script>
 </body>
