@@ -378,6 +378,25 @@ tbody tr:hover{background:#fafbfe}
 .empty h4{font-size:15px;color:#475569;margin-bottom:5px}
 .empty p{font-size:12.5px}
 
+/* ============ العروض والمنشورات ============ */
+.offers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.offer-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; transition: .2s; display: flex; flex-direction: column; }
+.offer-card:hover { box-shadow: 0 10px 20px -10px rgba(0,0,0,.1); transform: translateY(-2px); }
+.offer-img { width: 100%; height: 180px; background: #f8fafc; position: relative; }
+.offer-img img { width: 100%; height: 100%; object-fit: cover; }
+.offer-badge { position: absolute; top: 10px; right: 10px; background: var(--primary); color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.offer-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+.offer-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.offer-desc { font-size: 12px; color: var(--muted); line-height: 1.6; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 12px; }
+.offer-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border); padding-top: 12px; margin-top: auto; }
+.offer-date { font-size: 11px; color: var(--muted); }
+
+/* صور المعاينة في النموذج */
+.preview-box { width: 100%; height: 120px; border: 2px dashed var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; cursor: pointer; overflow: hidden; position: relative; background: #f8fafc; }
+.preview-box img { width: 100%; height: 100%; object-fit: cover; }
+.preview-box:hover { border-color: var(--primary); color: var(--primary); }
+.hidden-file { display: none; }
+
 /* ============ التجاوب ============ */
 @media(max-width:1024px){
   .sidebar{transform:translateX(100%)}
@@ -435,6 +454,13 @@ tbody tr:hover{background:#fafbfe}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>العملاء</span>
     </div>
+    
+    <!-- قسم العروض الجديد -->
+    <div class="nav-label">التسويق</div>
+    <div class="nav-item" data-page="offers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5 21 11l-9.5 9.5-7.5-1-1-7.5z"/><circle cx="8" cy="8" r="1.5"/></svg>
+      <span>نشر العروض</span>
+    </div>
 
     <div class="nav-label">الإدارة</div>
     <div class="nav-item" data-page="reports">
@@ -483,7 +509,7 @@ tbody tr:hover{background:#fafbfe}
   </header>
 
   <div class="content" id="content">
-    <!-- شاشة التحميل المبدئية لمنع الشاشة البيضاء -->
+    <!-- شاشة التحميل المبدئية -->
     <div class="loader-wrapper">
       <div class="spinner"></div>
       <p style="margin-top:16px;font-weight:600;">جاري تحميل لوحة التحكم...</p>
@@ -491,7 +517,7 @@ tbody tr:hover{background:#fafbfe}
   </div>
 </div>
 
-<!-- ============ النوافذ المنبثقة ============ -->
+<!-- ============ نافذة المنتج ============ -->
 <div class="overlay" id="productModal">
   <div class="modal">
     <div class="modal-head">
@@ -542,6 +568,7 @@ tbody tr:hover{background:#fafbfe}
   </div>
 </div>
 
+<!-- ============ نافذة الفاتورة ============ -->
 <div class="overlay" id="invoiceModal">
   <div class="modal wide">
     <div class="modal-head">
@@ -603,6 +630,7 @@ tbody tr:hover{background:#fafbfe}
   </div>
 </div>
 
+<!-- ============ نافذة أمر الشراء ============ -->
 <div class="overlay" id="purchaseModal">
   <div class="modal wide">
     <div class="modal-head">
@@ -641,6 +669,7 @@ tbody tr:hover{background:#fafbfe}
   </div>
 </div>
 
+<!-- ============ نافذة العميل ============ -->
 <div class="overlay" id="customerModal">
   <div class="modal">
     <div class="modal-head">
@@ -675,6 +704,7 @@ tbody tr:hover{background:#fafbfe}
   </div>
 </div>
 
+<!-- ============ نافذة عرض الفاتورة ============ -->
 <div class="overlay" id="viewModal">
   <div class="modal">
     <div class="modal-head">
@@ -689,6 +719,67 @@ tbody tr:hover{background:#fafbfe}
   </div>
 </div>
 
+<!-- ============ نافذة نشر عرض جديد / تعديل ============ -->
+<div class="overlay" id="offerModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3 id="offerModalTitle">نشر عرض جديد</h3>
+      <button class="x" onclick="closeModal('offerModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="oId">
+      <div class="form-grid">
+        <!-- اختيار المنتج -->
+        <div class="field full">
+          <label>اختر المنتج من المخزون <span class="req">*</span></label>
+          <select id="oProduct" onchange="loadProductSpecs()">
+            <option value="">-- اختر منتجاً --</option>
+            <!-- سيتم ملؤها بالجافاسكريبت -->
+          </select>
+        </div>
+        
+        <!-- المواصفات والوصف -->
+        <div class="field full">
+          <label>وصف العرض / مواصفات المنتج <span class="req">*</span></label>
+          <textarea id="oDesc" rows="4" placeholder="اكتب تفاصيل العرض والمواصفات هنا..."></textarea>
+        </div>
+
+        <!-- الصور -->
+        <div class="field full">
+          <label>صورة الواجهة للعرض (إجبارية) <span class="req">*</span></label>
+          <div class="preview-box" id="previewMain" onclick="document.getElementById('fileMain').click()">
+            <span id="previewMainText">اضغط لاختيار صورة الواجهة</span>
+            <img id="imgMain" style="display:none">
+          </div>
+          <input type="file" id="fileMain" class="hidden-file" accept="image/*" onchange="handleImage(this, 'imgMain', 'previewMainText')">
+        </div>
+        
+        <div class="field">
+          <label>صورة إضافية 1 (اختياري)</label>
+          <div class="preview-box" id="previewOpt1" onclick="document.getElementById('fileOpt1').click()">
+            <span id="previewOpt1Text">اختياري</span>
+            <img id="imgOpt1" style="display:none">
+          </div>
+          <input type="file" id="fileOpt1" class="hidden-file" accept="image/*" onchange="handleImage(this, 'imgOpt1', 'previewOpt1Text')">
+        </div>
+        
+        <div class="field">
+          <label>صورة إضافية 2 (اختياري)</label>
+          <div class="preview-box" id="previewOpt2" onclick="document.getElementById('fileOpt2').click()">
+            <span id="previewOpt2Text">اختياري</span>
+            <img id="imgOpt2" style="display:none">
+          </div>
+          <input type="file" id="fileOpt2" class="hidden-file" accept="image/*" onchange="handleImage(this, 'imgOpt2', 'previewOpt2Text')">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" onclick="saveOffer()">حفظ ونشر</button>
+      <button class="btn btn-ghost" onclick="closeModal('offerModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script>
@@ -696,7 +787,7 @@ tbody tr:hover{background:#fafbfe}
    قاعدة البيانات المحلية
    ========================================================== */
 const STORAGE_KEY = 'store_dashboard_v1';
-let db = { products:[], invoices:[], purchases:[], customers:[], settings:{} };
+let db = { products:[], invoices:[], purchases:[], customers:[], offers:[], settings:{} };
 let charts = {};
 let currentPage = 'dashboard';
 let searchQuery = '';
@@ -775,6 +866,16 @@ function seedData(){
     });
   }
   db.purchases.sort((a,b) => b.createdAt - a.createdAt);
+
+  // عروض افتراضية للتجربة
+  db.offers = [
+    {
+      id: uid(), productId: db.products[0].id, name: db.products[0].name,
+      desc: 'خصم خاص على الهاتف الذكي Galaxy X20. شاشة AMOLED 6.5 بوصة، كاميرا 108 ميجابكسل، بطارية 5000 مللي أمبير.',
+      images: ['https://images.unsplash.com/photo-1598327105666-5b89351cb31b?w=600&q=80', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80', ''],
+      date: new Date().toISOString().slice(0,10), createdAt: Date.now()
+    }
+  ];
 }
 
 function load(){
@@ -782,12 +883,12 @@ function load(){
     const raw = localStorage.getItem(STORAGE_KEY);
     if(raw){ 
       const parsed = JSON.parse(raw);
-      // دمج البيانات المحملة مع الهيكل الأساسي لتجنب أي أخطاء
       db = {
         products: parsed.products || [],
         invoices: parsed.invoices || [],
         purchases: parsed.purchases || [],
         customers: parsed.customers || [],
+        offers: parsed.offers || [],
         settings: parsed.settings || { store:'متجر النخبة', currency:'ر.س', tax:15, lowStock:10, phone:'0500000000', address:'الرياض - المملكة العربية السعودية' }
       };
       if(!db.products.length && !db.invoices.length) { seedData(); save(); }
@@ -868,11 +969,11 @@ function render(){
       case 'purchases': c.innerHTML = viewPurchases(); break;
       case 'products':  c.innerHTML = viewProducts();  break;
       case 'customers': c.innerHTML = viewCustomers(); break;
+      case 'offers':    c.innerHTML = viewOffers();    break;
       case 'reports':   c.innerHTML = viewReports();   afterReports(); break;
       case 'settings':  c.innerHTML = viewSettings();  break;
     }
   } catch (err) {
-    // في حال حدوث خطأ مفاجئ، يتم عرضه بدلاً من الشاشة البيضاء
     document.getElementById('content').innerHTML = `
       <div style="padding:40px 20px;text-align:center;color:#ef4444;direction:rtl;background:#fff;border-radius:16px;margin:20px;box-shadow:0 4px 6px rgba(0,0,0,0.05)">
         <h2 style="font-size:18px;margin-bottom:10px;">عذراً، حدث خطأ أثناء تحميل البيانات</h2>
@@ -1873,6 +1974,189 @@ function deleteCustomer(id){
   if(!confirm(`حذف العميل "${c.name}"؟`)) return;
   db.customers = db.customers.filter(x => x.id !== id);
   save(); toast('تم حذف العميل'); render();
+}
+
+/* ==========================================================
+   صفحة: العروض والمنشورات (جديد)
+   ========================================================== */
+function viewOffers(){
+  // جلب جميع العروض المنشورة وترتيبها من الأحدث
+  const list = db.offers.slice().sort((a,b) => b.createdAt - a.createdAt);
+
+  return `
+  <div class="page-head">
+    <div><h2>العروض والمنشورات</h2><p>${list.length} عرض منشور في تطبيق المتجر</p></div>
+    <button class="btn btn-primary" onclick="openOfferModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      نشر عرض جديد
+    </button>
+  </div>
+
+  ${list.length ? `<div class="offers-grid">
+    ${list.map(o => {
+      // استخدام الصورة الأساسية أو صورة بديلة
+      const mainImg = o.images && o.images[0] ? o.images[0] : 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80';
+      return `
+      <div class="offer-card">
+        <div class="offer-img">
+          <img src="${mainImg}" alt="${o.name}">
+          <span class="offer-badge">معروض</span>
+        </div>
+        <div class="offer-body">
+          <div class="offer-title">${o.name}</div>
+          <div class="offer-desc">${o.desc}</div>
+          <div class="offer-footer">
+            <span class="offer-date">${o.date}</span>
+            <div class="row-actions">
+              <button class="act-btn" title="تعديل العرض" onclick="openOfferModal('${o.id}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+              </button>
+              <button class="act-btn danger" title="حذف العرض" onclick="deleteOffer('${o.id}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      `;
+    }).join('')}
+  </div>` : emptyState('لا توجد عروض منشورة', 'اضغط على "نشر عرض جديد" لاختيار منتج من المخزون ونشره')}
+  `;
+}
+
+function openOfferModal(id){
+  const isEdit = !!id;
+  const titleEl = document.getElementById('offerModalTitle');
+  titleEl.textContent = isEdit ? 'تعديل عرض منشور' : 'نشر عرض جديد';
+
+  // ملء قائمة المنتجات من المخزون
+  const productSelect = document.getElementById('oProduct');
+  productSelect.innerHTML = `<option value="">-- اختر منتجاً من المخزون --</option>` + 
+    db.products.map(p => `<option value="${p.id}">${p.name} (متوفر: ${p.qty})</option>`).join('');
+
+  // تصفير الحقول
+  document.getElementById('oId').value = '';
+  document.getElementById('oDesc').value = '';
+  
+  ['Main','Opt1','Opt2'].forEach(suffix => {
+    const input = document.getElementById('file' + suffix);
+    const img = document.getElementById('img' + suffix);
+    const text = document.getElementById('preview' + suffix + 'Text');
+    if(input) input.value = '';
+    if(img) { img.src = ''; img.style.display = 'none'; }
+    if(text) text.style.display = 'block';
+  });
+
+  if(isEdit){
+    const o = db.offers.find(x => x.id === id);
+    if(!o) return;
+    document.getElementById('oId').value = o.id;
+    productSelect.value = o.productId;
+    document.getElementById('oDesc').value = o.desc;
+
+    // تحميل الصور إن وجدت
+    if(o.images) {
+      if(o.images[0]) setPreviewImg('imgMain', 'previewMainText', o.images[0]);
+      if(o.images[1]) setPreviewImg('imgOpt1', 'previewOpt1Text', o.images[1]);
+      if(o.images[2]) setPreviewImg('imgOpt2', 'previewOpt2Text', o.images[2]);
+    }
+  }
+  
+  openModal('offerModal');
+}
+
+function loadProductSpecs(){
+  // يمكن استخدام هذه الدالة لملء الوصف تلقائياً من بيانات المنتج
+  const pid = document.getElementById('oProduct').value;
+  if(!pid) return;
+  const p = db.products.find(x => x.id === pid);
+  if(p && !document.getElementById('oDesc').value){
+    document.getElementById('oDesc').value = `عرض خاص على ${p.name}. الفئة: ${p.cat}. السعر الأصلي: ${fmt(p.price)} ${db.settings.currency}.`;
+  }
+}
+
+function handleImage(input, imgId, textId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    setPreviewImg(imgId, textId, e.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+function setPreviewImg(imgId, textId, src) {
+  const img = document.getElementById(imgId);
+  const text = document.getElementById(textId);
+  if(img && text) {
+    img.src = src;
+    img.style.display = 'block';
+    text.style.display = 'none';
+  }
+}
+
+function saveOffer() {
+  const id = document.getElementById('oId').value;
+  const productId = document.getElementById('oProduct').value;
+  const desc = document.getElementById('oDesc').value.trim();
+  
+  const mainImg = document.getElementById('imgMain').src;
+  const opt1Img = document.getElementById('imgOpt1').src;
+  const opt2Img = document.getElementById('imgOpt2').src;
+
+  // التحقق من الشروط
+  if(!productId) return toast('يجب اختيار منتج من المخزون', 'error');
+  if(!desc) return toast('يجب كتابة وصف أو مواصفات للعرض', 'error');
+  
+  // التحقق من وجود صورة الواجهة (تأكد من أنها ليست صفحة فارغة)
+  const hasMainImage = mainImg && mainImg.startsWith('data:image') || (mainImg.startsWith('http'));
+  if(!hasMainImage || mainImg === window.location.href) {
+    return toast('يجب إضافة صورة الواجهة للعرض', 'error');
+  }
+
+  const p = db.products.find(x => x.id === productId);
+  if(!p) return toast('المنتج غير موجود', 'error');
+
+  // الصور كـ Array (الأساسية + الاختيارية)
+  const images = [
+    mainImg,
+    opt1Img.startsWith('data:image') || opt1Img.startsWith('http') ? opt1Img : '',
+    opt2Img.startsWith('data:image') || opt2Img.startsWith('http') ? opt2Img : ''
+  ];
+
+  if (id) {
+    // تعديل عرض موجود
+    const idx = db.offers.findIndex(x => x.id === id);
+    if (idx !== -1) {
+      db.offers[idx] = {
+        ...db.offers[idx],
+        productId, name: p.name, desc, images
+      };
+      toast('تم تعديل العرض بنجاح');
+    }
+  } else {
+    // إنشاء عرض جديد
+    db.offers.push({
+      id: uid(),
+      productId,
+      name: p.name,
+      desc,
+      images,
+      date: new Date().toISOString().slice(0,10),
+      createdAt: Date.now()
+    });
+    toast('تم نشر العرض بنجاح في التطبيق');
+  }
+
+  save();
+  closeModal('offerModal');
+  render();
+}
+
+function deleteOffer(id) {
+  if(!confirm('هل أنت متأكد من حذف هذا العرض؟ سيتم إزالته من التطبيق.')) return;
+  db.offers = db.offers.filter(x => x.id !== id);
+  save(); toast('تم حذف العرض'); render();
 }
 
 /* ==========================================================
