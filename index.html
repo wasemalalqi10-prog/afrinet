@@ -62,9 +62,9 @@ a{text-decoration:none;color:inherit}
   text-align: center; animation: slideUp 0.5s cubic-bezier(.4,0,.2,1);
 }
 .login-logo {
-  width: 100px; height: 100px; margin: 0 auto 20px;
-  background: #0078D7; border-radius: 50%; padding: 10px;
-  box-shadow: 0 10px 25px -5px rgba(0,120,215,0.5);
+  width: 110px; height: 110px; margin: 0 auto 20px;
+  border-radius: 50%;
+  box-shadow: 0 10px 25px -5px rgba(0,120,215,0.4);
 }
 .login-logo svg { width: 100%; height: 100%; }
 .login-card h2 { font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
@@ -110,10 +110,9 @@ a{text-decoration:none;color:inherit}
   padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.07);
 }
 .brand-logo{
-  width:44px;height:44px;border-radius:13px;flex-shrink:0;
-  background:#fff; /* خلفية بيضاء للشعار */
-  display:grid;place-items:center; padding: 4px;
+  width:46px;height:46px;border-radius:50%;flex-shrink:0;
   box-shadow:0 8px 20px -6px rgba(0,120,215,.7);
+  overflow: hidden;
 }
 .brand-logo svg { width: 100%; height: 100%; }
 .brand h1{color:#fff;font-size:17px;font-weight:700;line-height:1.2}
@@ -469,22 +468,32 @@ tbody tr:hover{background:#fafbfe}
 <div id="loginScreen">
   <div class="login-card">
     <div class="login-logo">
-      <!-- شعار AFRI Store (SVG) -->
-      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="96" stroke="#ffffff" stroke-width="6" fill="#0078D7"/>
-        <path d="M 50 40 Q 100 35 150 40 Q 160 45 150 50 L 50 50 Z" fill="#ffffff"/>
-        <path d="M 50 60 Q 100 50 140 60 Q 155 65 145 70 L 50 70 Z" fill="#ffffff"/>
-        <path d="M 50 80 Q 100 65 130 80 Q 150 85 140 90 L 50 90 Z" fill="#ffffff"/>
-        <path d="M 50 100 Q 100 80 120 100 Q 150 105 140 110 L 50 110 Z" fill="#ffffff"/>
-        <path d="M 50 120 Q 100 95 110 120 Q 150 125 140 130 L 50 130 Z" fill="#ffffff"/>
-        <path d="M 50 140 Q 100 115 100 140 Q 150 145 140 150 L 50 150 Z" fill="#ffffff"/>
-        <path d="M 50 160 Q 100 140 90 160 Q 150 165 140 170 L 50 170 Z" fill="#ffffff"/>
-        <path d="M 50 180 Q 100 170 150 180 Q 160 185 150 190 L 50 190 Z" fill="#ffffff"/>
-        <circle cx="160" cy="60" r="8" fill="#ffffff"/>
-        <circle cx="165" cy="85" r="8" fill="#ffffff"/>
-        <circle cx="170" cy="110" r="8" fill="#ffffff"/>
-        <circle cx="165" cy="135" r="8" fill="#ffffff"/>
-        <circle cx="160" cy="160" r="8" fill="#ffffff"/>
+      <!-- الشعار الدقيق المطابق للصورة -->
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- الخلفية الزرقاء -->
+        <circle cx="100" cy="100" r="100" fill="#0078D7"/>
+        <!-- الإطار الأبيض -->
+        <circle cx="100" cy="100" r="90" stroke="#ffffff" stroke-width="6" fill="none"/>
+        
+        <!-- الشكل العلوي (الموجة) -->
+        <path d="M 35 30 C 70 15, 130 15, 165 30 C 130 40, 70 40, 35 30 Z" fill="#ffffff"/>
+        
+        <!-- الخطوط مع النقاط -->
+        <!-- الخط 1 -->
+        <path d="M 20 50 Q 90 50 155 50 A 6 6 0 1 1 155 62 Q 90 62 20 62 Z" fill="#ffffff"/>
+        <!-- الخط 2 -->
+        <path d="M 20 70 Q 90 70 155 70 A 6 6 0 1 1 155 82 Q 90 82 20 82 Z" fill="#ffffff"/>
+        <!-- الخط 3 -->
+        <path d="M 20 90 Q 90 90 155 90 A 6 6 0 1 1 155 102 Q 90 102 20 102 Z" fill="#ffffff"/>
+        <!-- الخط 4 -->
+        <path d="M 20 110 Q 90 110 155 110 A 6 6 0 1 1 155 122 Q 90 122 20 122 Z" fill="#ffffff"/>
+        <!-- الخط 5 -->
+        <path d="M 20 130 Q 90 130 155 130 A 6 6 0 1 1 155 142 Q 90 142 20 142 Z" fill="#ffffff"/>
+        <!-- الخط 6 -->
+        <path d="M 20 150 Q 90 150 155 150 A 6 6 0 1 1 155 162 Q 90 162 20 162 Z" fill="#ffffff"/>
+        
+        <!-- الشكل السفلي (الموجة المعكوسة) -->
+        <path d="M 35 170 C 70 185, 130 185, 165 170 C 130 160, 70 160, 35 170 Z" fill="#ffffff"/>
       </svg>
     </div>
     <h2>AFRI Store</h2>
@@ -505,22 +514,18 @@ tbody tr:hover{background:#fafbfe}
 <aside class="sidebar" id="sidebar">
   <div class="brand">
     <div class="brand-logo">
-      <!-- شعار AFRI Store (SVG) -->
-      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="96" stroke="#0078D7" stroke-width="6" fill="#ffffff"/>
-        <path d="M 50 40 Q 100 35 150 40 Q 160 45 150 50 L 50 50 Z" fill="#0078D7"/>
-        <path d="M 50 60 Q 100 50 140 60 Q 155 65 145 70 L 50 70 Z" fill="#0078D7"/>
-        <path d="M 50 80 Q 100 65 130 80 Q 150 85 140 90 L 50 90 Z" fill="#0078D7"/>
-        <path d="M 50 100 Q 100 80 120 100 Q 150 105 140 110 L 50 110 Z" fill="#0078D7"/>
-        <path d="M 50 120 Q 100 95 110 120 Q 150 125 140 130 L 50 130 Z" fill="#0078D7"/>
-        <path d="M 50 140 Q 100 115 100 140 Q 150 145 140 150 L 50 150 Z" fill="#0078D7"/>
-        <path d="M 50 160 Q 100 140 90 160 Q 150 165 140 170 L 50 170 Z" fill="#0078D7"/>
-        <path d="M 50 180 Q 100 170 150 180 Q 160 185 150 190 L 50 190 Z" fill="#0078D7"/>
-        <circle cx="160" cy="60" r="8" fill="#0078D7"/>
-        <circle cx="165" cy="85" r="8" fill="#0078D7"/>
-        <circle cx="170" cy="110" r="8" fill="#0078D7"/>
-        <circle cx="165" cy="135" r="8" fill="#0078D7"/>
-        <circle cx="160" cy="160" r="8" fill="#0078D7"/>
+      <!-- الشعار الدقيق المطابق للصورة -->
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="100" fill="#0078D7"/>
+        <circle cx="100" cy="100" r="90" stroke="#ffffff" stroke-width="6" fill="none"/>
+        <path d="M 35 30 C 70 15, 130 15, 165 30 C 130 40, 70 40, 35 30 Z" fill="#ffffff"/>
+        <path d="M 20 50 Q 90 50 155 50 A 6 6 0 1 1 155 62 Q 90 62 20 62 Z" fill="#ffffff"/>
+        <path d="M 20 70 Q 90 70 155 70 A 6 6 0 1 1 155 82 Q 90 82 20 82 Z" fill="#ffffff"/>
+        <path d="M 20 90 Q 90 90 155 90 A 6 6 0 1 1 155 102 Q 90 102 20 102 Z" fill="#ffffff"/>
+        <path d="M 20 110 Q 90 110 155 110 A 6 6 0 1 1 155 122 Q 90 122 20 122 Z" fill="#ffffff"/>
+        <path d="M 20 130 Q 90 130 155 130 A 6 6 0 1 1 155 142 Q 90 142 20 142 Z" fill="#ffffff"/>
+        <path d="M 20 150 Q 90 150 155 150 A 6 6 0 1 1 155 162 Q 90 162 20 162 Z" fill="#ffffff"/>
+        <path d="M 35 170 C 70 185, 130 185, 165 170 C 130 160, 70 160, 35 170 Z" fill="#ffffff"/>
       </svg>
     </div>
     <div>
@@ -893,9 +898,8 @@ function doLogin() {
   if (user === 'admin' && pass === '123456') {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('mainApp').style.display = 'flex';
-    // حفظ حالة تسجيل الدخول في الجلسة
     sessionStorage.setItem('afri_logged_in', 'true');
-    initApp(); // بدء التطبيق
+    initApp();
   } else {
     alert('خطأ في اسم المستخدم أو كلمة المرور!\n(الافتراضي: admin / 123456)');
   }
@@ -908,7 +912,6 @@ function doLogout() {
   }
 }
 
-// التحقق من الجلسة عند التحميل
 window.addEventListener('load', () => {
   if(sessionStorage.getItem('afri_logged_in') === 'true') {
     document.getElementById('loginScreen').classList.add('hidden');
@@ -1001,7 +1004,6 @@ function seedData(){
   }
   db.purchases.sort((a,b) => b.createdAt - a.createdAt);
 
-  // عروض افتراضية للتجربة
   db.offers = [
     {
       id: uid(), productId: db.products[0].id, name: db.products[0].name,
@@ -1029,7 +1031,7 @@ function load(){
     }
     else { seedData(); save(); }
   }catch(e){ 
-    console.warn("LocalStorage غير متاح، سيتم استخدام البيانات الافتراضية في الذاكرة فقط.");
+    console.warn("LocalStorage غير متاح.");
     seedData(); 
     try { save(); } catch(err){}
   }
