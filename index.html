@@ -65,8 +65,9 @@ a{text-decoration:none;color:inherit}
   width: 110px; height: 110px; margin: 0 auto 20px;
   border-radius: 50%;
   box-shadow: 0 10px 25px -5px rgba(0,120,215,0.4);
+  overflow: hidden;
 }
-.login-logo svg { width: 100%; height: 100%; }
+.login-logo svg { width: 100%; height: 100%; display: block; }
 .login-card h2 { font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
 .login-card p { font-size: 13px; color: #64748b; margin-bottom: 30px; }
 .login-field { text-align: right; margin-bottom: 20px; }
@@ -114,7 +115,7 @@ a{text-decoration:none;color:inherit}
   box-shadow:0 8px 20px -6px rgba(0,120,215,.7);
   overflow: hidden;
 }
-.brand-logo svg { width: 100%; height: 100%; }
+.brand-logo svg { width: 100%; height: 100%; display: block; }
 .brand h1{color:#fff;font-size:17px;font-weight:700;line-height:1.2}
 .brand span{color:#64748b;font-size:11px;font-weight:500}
 .nav{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
@@ -469,31 +470,25 @@ tbody tr:hover{background:#fafbfe}
   <div class="login-card">
     <div class="login-logo">
       <!-- الشعار الدقيق المطابق للصورة -->
-      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
         <!-- الخلفية الزرقاء -->
-        <circle cx="100" cy="100" r="100" fill="#0078D7"/>
+        <circle cx="250" cy="250" r="250" fill="#0078D7"/>
         <!-- الإطار الأبيض -->
-        <circle cx="100" cy="100" r="90" stroke="#ffffff" stroke-width="6" fill="none"/>
+        <circle cx="250" cy="250" r="220" stroke="#ffffff" stroke-width="16" fill="none"/>
         
-        <!-- الشكل العلوي (الموجة) -->
-        <path d="M 35 30 C 70 15, 130 15, 165 30 C 130 40, 70 40, 35 30 Z" fill="#ffffff"/>
+        <!-- الشكل العلوي -->
+        <path d="M 70 120 C 150 50, 350 50, 430 110 C 350 80, 150 80, 70 120 Z" fill="#ffffff"/>
         
-        <!-- الخطوط مع النقاط -->
-        <!-- الخط 1 -->
-        <path d="M 20 50 Q 90 50 155 50 A 6 6 0 1 1 155 62 Q 90 62 20 62 Z" fill="#ffffff"/>
-        <!-- الخط 2 -->
-        <path d="M 20 70 Q 90 70 155 70 A 6 6 0 1 1 155 82 Q 90 82 20 82 Z" fill="#ffffff"/>
-        <!-- الخط 3 -->
-        <path d="M 20 90 Q 90 90 155 90 A 6 6 0 1 1 155 102 Q 90 102 20 102 Z" fill="#ffffff"/>
-        <!-- الخط 4 -->
-        <path d="M 20 110 Q 90 110 155 110 A 6 6 0 1 1 155 122 Q 90 122 20 122 Z" fill="#ffffff"/>
-        <!-- الخط 5 -->
-        <path d="M 20 130 Q 90 130 155 130 A 6 6 0 1 1 155 142 Q 90 142 20 142 Z" fill="#ffffff"/>
-        <!-- الخط 6 -->
-        <path d="M 20 150 Q 90 150 155 150 A 6 6 0 1 1 155 162 Q 90 162 20 162 Z" fill="#ffffff"/>
+        <!-- الشكل السفلي -->
+        <path d="M 70 380 C 150 450, 350 450, 430 390 C 350 420, 150 420, 70 380 Z" fill="#ffffff"/>
         
-        <!-- الشكل السفلي (الموجة المعكوسة) -->
-        <path d="M 35 170 C 70 185, 130 185, 165 170 C 130 160, 70 160, 35 170 Z" fill="#ffffff"/>
+        <!-- الخطوط الستة مع النقاط -->
+        <path d="M 60 160 Q 250 150 380 160 A 15 15 0 1 1 380 190 Q 250 180 60 190 Z" fill="#ffffff"/>
+        <path d="M 65 200 Q 250 190 380 200 A 15 15 0 1 1 380 230 Q 250 220 65 230 Z" fill="#ffffff"/>
+        <path d="M 70 240 Q 250 230 380 240 A 15 15 0 1 1 380 270 Q 250 260 70 270 Z" fill="#ffffff"/>
+        <path d="M 75 280 Q 250 270 380 280 A 15 15 0 1 1 380 310 Q 250 300 75 310 Z" fill="#ffffff"/>
+        <path d="M 70 320 Q 250 310 380 320 A 15 15 0 1 1 380 350 Q 250 340 70 350 Z" fill="#ffffff"/>
+        <path d="M 65 360 Q 250 350 380 360 A 15 15 0 1 1 380 390 Q 250 380 65 390 Z" fill="#ffffff"/>
       </svg>
     </div>
     <h2>AFRI Store</h2>
@@ -515,17 +510,17 @@ tbody tr:hover{background:#fafbfe}
   <div class="brand">
     <div class="brand-logo">
       <!-- الشعار الدقيق المطابق للصورة -->
-      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="100" fill="#0078D7"/>
-        <circle cx="100" cy="100" r="90" stroke="#ffffff" stroke-width="6" fill="none"/>
-        <path d="M 35 30 C 70 15, 130 15, 165 30 C 130 40, 70 40, 35 30 Z" fill="#ffffff"/>
-        <path d="M 20 50 Q 90 50 155 50 A 6 6 0 1 1 155 62 Q 90 62 20 62 Z" fill="#ffffff"/>
-        <path d="M 20 70 Q 90 70 155 70 A 6 6 0 1 1 155 82 Q 90 82 20 82 Z" fill="#ffffff"/>
-        <path d="M 20 90 Q 90 90 155 90 A 6 6 0 1 1 155 102 Q 90 102 20 102 Z" fill="#ffffff"/>
-        <path d="M 20 110 Q 90 110 155 110 A 6 6 0 1 1 155 122 Q 90 122 20 122 Z" fill="#ffffff"/>
-        <path d="M 20 130 Q 90 130 155 130 A 6 6 0 1 1 155 142 Q 90 142 20 142 Z" fill="#ffffff"/>
-        <path d="M 20 150 Q 90 150 155 150 A 6 6 0 1 1 155 162 Q 90 162 20 162 Z" fill="#ffffff"/>
-        <path d="M 35 170 C 70 185, 130 185, 165 170 C 130 160, 70 160, 35 170 Z" fill="#ffffff"/>
+      <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="250" cy="250" r="250" fill="#0078D7"/>
+        <circle cx="250" cy="250" r="220" stroke="#ffffff" stroke-width="16" fill="none"/>
+        <path d="M 70 120 C 150 50, 350 50, 430 110 C 350 80, 150 80, 70 120 Z" fill="#ffffff"/>
+        <path d="M 70 380 C 150 450, 350 450, 430 390 C 350 420, 150 420, 70 380 Z" fill="#ffffff"/>
+        <path d="M 60 160 Q 250 150 380 160 A 15 15 0 1 1 380 190 Q 250 180 60 190 Z" fill="#ffffff"/>
+        <path d="M 65 200 Q 250 190 380 200 A 15 15 0 1 1 380 230 Q 250 220 65 230 Z" fill="#ffffff"/>
+        <path d="M 70 240 Q 250 230 380 240 A 15 15 0 1 1 380 270 Q 250 260 70 270 Z" fill="#ffffff"/>
+        <path d="M 75 280 Q 250 270 380 280 A 15 15 0 1 1 380 310 Q 250 300 75 310 Z" fill="#ffffff"/>
+        <path d="M 70 320 Q 250 310 380 320 A 15 15 0 1 1 380 350 Q 250 340 70 350 Z" fill="#ffffff"/>
+        <path d="M 65 360 Q 250 350 380 360 A 15 15 0 1 1 380 390 Q 250 380 65 390 Z" fill="#ffffff"/>
       </svg>
     </div>
     <div>
@@ -544,11 +539,11 @@ tbody tr:hover{background:#fafbfe}
     <div class="nav-label">العمليات</div>
     <div class="nav-item" data-page="invoices">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
-      <span>الفواتير</span>
+      <span>فواتير البيع</span>
     </div>
     <div class="nav-item" data-page="purchases">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
-      <span>المشتريات</span>
+      <span>فواتير الشراء</span>
     </div>
     <div class="nav-item" data-page="products">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V5a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 5v14a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 19v-3"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
@@ -673,7 +668,7 @@ tbody tr:hover{background:#fafbfe}
   </div>
 </div>
 
-<!-- ============ نافذة الفاتورة ============ -->
+<!-- ============ نافذة الفاتورة (بيع) ============ -->
 <div class="overlay" id="invoiceModal">
   <div class="modal wide">
     <div class="modal-head">
@@ -739,7 +734,7 @@ tbody tr:hover{background:#fafbfe}
 <div class="overlay" id="purchaseModal">
   <div class="modal wide">
     <div class="modal-head">
-      <h3>أمر شراء / توريد مخزون</h3>
+      <h3>إنشاء فاتورة شراء (توريد)</h3>
       <button class="x" onclick="closeModal('purchaseModal')">&times;</button>
     </div>
     <div class="modal-body">
@@ -768,7 +763,7 @@ tbody tr:hover{background:#fafbfe}
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-primary" onclick="savePurchase()">حفظ أمر الشراء</button>
+      <button class="btn btn-primary" onclick="savePurchase()">حفظ الفاتورة</button>
       <button class="btn btn-ghost" onclick="closeModal('purchaseModal')">إلغاء</button>
     </div>
   </div>
@@ -1154,7 +1149,7 @@ function viewDashboard(){
       </button>
       <button class="btn btn-primary" onclick="openInvoiceModal()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        فاتورة جديدة
+        فاتورة بيع جديدة
       </button>
     </div>
   </div>
@@ -1187,7 +1182,7 @@ function viewDashboard(){
         <div class="kpi-icon" style="background:var(--info-soft);color:var(--info)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
         </div>
-        <span class="kpi-trend trend-up">${db.purchases.length} أمر</span>
+        <span class="kpi-trend trend-up">${db.purchases.length} فاتورة</span>
       </div>
       <div class="kpi-val">${fmt(totalPurchases)}</div>
       <div class="kpi-lbl">إجمالي المشتريات</div>
@@ -1225,7 +1220,7 @@ function viewDashboard(){
   <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px" class="bottom-grid">
     <div class="card">
       <div class="card-head">
-        <div><h3>أحدث الفواتير</h3><div class="sub">آخر 6 عمليات بيع</div></div>
+        <div><h3>أحدث فواتير البيع</h3><div class="sub">آخر 6 عمليات بيع</div></div>
         <button class="btn btn-ghost btn-sm" onclick="navigate('invoices')">عرض الكل</button>
       </div>
       <div class="table-wrap">
@@ -1528,7 +1523,7 @@ function deleteProduct(id){
 }
 
 /* ==========================================================
-   صفحة: الفواتير
+   صفحة: فواتير البيع
    ========================================================== */
 function viewInvoices(){
   let list = db.invoices.slice();
@@ -1542,10 +1537,10 @@ function viewInvoices(){
 
   return `
   <div class="page-head">
-    <div><h2>الفواتير</h2><p>${list.length} فاتورة • إجمالي ${fmt(total)} ${db.settings.currency}</p></div>
+    <div><h2>فواتير البيع</h2><p>${list.length} فاتورة • إجمالي ${fmt(total)} ${db.settings.currency}</p></div>
     <button class="btn btn-primary" onclick="openInvoiceModal()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      فاتورة جديدة
+      فاتورة بيع جديدة
     </button>
   </div>
 
@@ -1598,7 +1593,7 @@ function viewInvoices(){
                 </button>
               </div>
             </td>
-          </tr>`).join('')}</tbody></table>` : emptyState('لا توجد فواتير','ابدأ بإنشاء أول فاتورة بيع')}
+          </tr>`).join('')}</tbody></table>` : emptyState('لا توجد فواتير بيع','ابدأ بإنشاء أول فاتورة بيع')}
     </div>
   </div>`;
 }
@@ -1836,7 +1831,7 @@ function printInvoice(id){
 }
 
 /* ==========================================================
-   صفحة: المشتريات
+   صفحة: فواتير الشراء
    ========================================================== */
 function viewPurchases(){
   let list = db.purchases.slice();
@@ -1848,10 +1843,10 @@ function viewPurchases(){
 
   return `
   <div class="page-head">
-    <div><h2>المشتريات والتوريد</h2><p>${list.length} أمر شراء • إجمالي ${fmt(total)} ${db.settings.currency}</p></div>
+    <div><h2>فواتير الشراء (المشتريات)</h2><p>${list.length} فاتورة شراء • إجمالي ${fmt(total)} ${db.settings.currency}</p></div>
     <button class="btn btn-primary" onclick="openPurchaseModal()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      أمر شراء جديد
+      فاتورة شراء جديدة
     </button>
   </div>
 
@@ -1859,7 +1854,7 @@ function viewPurchases(){
     <div class="table-wrap">
       ${list.length ? `<table>
         <thead><tr>
-          <th>رقم الأمر</th><th>المورد</th><th>التاريخ</th>
+          <th>رقم الفاتورة</th><th>المورد</th><th>التاريخ</th>
           <th>عدد الأصناف</th><th>إجمالي التكلفة</th><th>إجراءات</th>
         </tr></thead>
         <tbody>${list.map(p => `
@@ -1886,7 +1881,7 @@ function viewPurchases(){
                 </button>
               </div>
             </td>
-          </tr>`).join('')}</tbody></table>` : emptyState('لا توجد أوامر شراء','أضف أمر شراء جديد لتعبئة المخزون')}
+          </tr>`).join('')}</tbody></table>` : emptyState('لا توجد فواتير شراء','أضف فاتورة شراء جديدة لتعبئة المخزون')}
     </div>
   </div>`;
 }
@@ -1969,7 +1964,7 @@ function savePurchase(){
 
   db.purchases.unshift(pur);
   save(); closeModal('purchaseModal');
-  toast('تم حفظ أمر الشراء وتحديث المخزون');
+  toast('تم حفظ فاتورة الشراء وتحديث المخزون');
   render();
 }
 
@@ -1998,13 +1993,13 @@ function viewPurchase(id){
 
 function deletePurchase(id){
   const p = db.purchases.find(x => x.id === id);
-  if(!confirm(`حذف أمر الشراء ${p.number}؟ سيتم خصم الكميات من المخزون.`)) return;
+  if(!confirm(`حذف فاتورة الشراء ${p.number}؟ سيتم خصم الكميات من المخزون.`)) return;
   p.items.forEach(it => {
     const prod = db.products.find(x => x.id === it.productId);
     if(prod) prod.qty = Math.max(0, prod.qty - it.qty);
   });
   db.purchases = db.purchases.filter(x => x.id !== id);
-  save(); toast('تم حذف أمر الشراء'); render();
+  save(); toast('تم حذف فاتورة الشراء'); render();
 }
 
 /* ==========================================================
@@ -2555,7 +2550,7 @@ function showNotifications(){
   const pending = db.invoices.filter(i => i.status === 'معلقة');
   let msg = '';
   if(low.length) msg += `• ${low.length} صنف بمخزون منخفض\n`;
-  if(pending.length) msg += `• ${pending.length} فاتورة معلقة\n`;
+  if(pending.length) msg += `• ${pending.length} فاتورة بيع معلقة\n`;
   alert(msg || 'لا توجد تنبيهات جديدة');
 }
 
