@@ -1,191 +1,2108 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<title>ISP CRM – نظام إدارة مشتركي الإنترنت</title>
-<meta name="claude:search" content="لوحة إدارة عربية (RTL) لمزود خدمة إنترنت: مشتركون بنوعي اتصال PPPoE وEAP، عقود قابلة للطباعة، مهام فنية، وأدوار مستخدمين (مدير، مبيعات، فني). تدعم الوضع الليلي وبيانات تجريبية محفوظة في المتصفح. تشبه أنظمة CRM وبرامج إدارة الشبكات.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>tailwind.config={darkMode:'class'}</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetCRM Pro — نظام ISP احترافي</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{font-family:Tahoma,"Segoe UI",system-ui,sans-serif;background:#f1f5f9}
-.dark body{background:#0f172a;color:#e2e8f0}
-@media print{body *{visibility:hidden}#printable,#printable *{visibility:visible}#printable{position:absolute;inset:0;background:#fff!important;color:#000!important;padding:24px}.no-print{display:none!important}}
+/* ============================================================
+   THEME & RESET (Odoo-inspired)
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f7fb; --panel:#ffffff; --panel-2:#f8fafc; --panel-3:#eef2f7;
+  --text:#1a2233; --muted:#6b7a90; --border:#e1e7f0;
+  --primary:#714B67; --primary-2:#875A7B; --primary-soft:#f3ecf1; /* Odoo purple */
+  --accent:#017e84; --accent-soft:#e0f2f3; /* Odoo teal */
+  --success:#28a745; --success-soft:#e6f4ea;
+  --warn:#f0ad4e; --warn-soft:#fef4e6;
+  --danger:#dc3545; --danger-soft:#fbe9eb;
+  --info:#17a2b8; --info-soft:#e3f4f8;
+  --sidebar:#2c2f45; --sidebar-2:#373b54; --sidebar-text:#c5c9d9;
+  --radius:8px; --radius-lg:12px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow:0 2px 6px rgba(16,24,40,.07), 0 1px 2px rgba(16,24,40,.04);
+  --shadow-lg:0 10px 30px -8px rgba(16,24,40,.18);
+}
+[data-theme="dark"]{
+  --bg:#0f1420; --panel:#1a2133; --panel-2:#232b40; --panel-3:#2c354d;
+  --text:#e6ecf6; --muted:#8a97b1; --border:#2a3450;
+  --primary:#a47a96; --primary-2:#c095b4; --primary-soft:#2e2233;
+  --accent:#2bb6bf; --accent-soft:#0d2e31;
+  --success:#4ade80; --success-soft:#123123;
+  --warn:#fbbf24; --warn-soft:#3a2a08;
+  --danger:#f87171; --danger-soft:#3a1417;
+  --info:#38bdf8; --info-soft:#0a2c3a;
+  --sidebar:#080c16; --sidebar-2:#101828; --sidebar-text:#8a97b1;
+  --shadow:0 2px 8px rgba(0,0,0,.4);
+  --shadow-lg:0 12px 32px -8px rgba(0,0,0,.7);
+}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI","Cairo",Tahoma,system-ui,sans-serif;
+  background:var(--bg);color:var(--text);font-size:13.5px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:var(--primary);text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ============================================================
+   APP LAYOUT
+   ============================================================ */
+.app{display:flex;min-height:100vh}
+
+/* ---------- SIDEBAR (Odoo style) ---------- */
+.sidebar{
+  width:248px;flex:0 0 248px;background:var(--sidebar);color:var(--sidebar-text);
+  position:fixed;inset-block:0;inset-inline-start:0;z-index:60;
+  display:flex;flex-direction:column;overflow-y:auto;
+  transition:transform .25s ease;
+}
+.sidebar-brand{
+  display:flex;align-items:center;gap:11px;padding:16px 18px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.sidebar-brand .logo{
+  width:38px;height:38px;border-radius:9px;flex:0 0 38px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  display:grid;place-items:center;font-weight:900;color:#fff;font-size:14px;
+  letter-spacing:-.5px;
+}
+.sidebar-brand h1{font-size:14px;color:#fff;font-weight:800;letter-spacing:-.2px}
+.sidebar-brand span{font-size:10.5px;color:#7a839e;display:block;font-weight:500}
+
+.nav-section{padding:14px 14px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#6b7490;font-weight:800}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;margin:1px 8px;
+  border-radius:6px;color:var(--sidebar-text);font-weight:600;font-size:13px;
+  transition:.12s;position:relative;width:calc(100% - 16px);text-align:start;
+}
+.nav-item:hover{background:var(--sidebar-2);color:#fff}
+.nav-item.active{background:var(--primary);color:#fff}
+.nav-item .ico{width:16px;height:16px;flex:0 0 16px;opacity:.85}
+.nav-item .badge{
+  margin-inline-start:auto;background:var(--danger);color:#fff;font-size:10px;
+  font-weight:800;padding:1px 6px;border-radius:99px;min-width:18px;text-align:center;
+}
+.sidebar-foot{margin-top:auto;padding:12px 16px;font-size:10.5px;color:#5a6380;border-top:1px solid rgba(255,255,255,.05)}
+
+/* ---------- MAIN ---------- */
+.main{flex:1;min-width:0;margin-inline-start:248px;display:flex;flex-direction:column}
+
+/* ---------- TOPBAR ---------- */
+.topbar{
+  height:56px;background:var(--panel);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:0 20px;
+  position:sticky;top:0;z-index:40;box-shadow:var(--shadow-sm);
+}
+.hamburger{display:none;width:34px;height:34px;border-radius:6px;background:var(--panel-2);place-items:center}
+.breadcrumbs{display:flex;align-items:center;gap:7px;font-size:13px}
+.breadcrumbs .bc{color:var(--muted);font-weight:600}
+.breadcrumbs .bc.cur{color:var(--text);font-weight:800}
+.breadcrumbs .sep{color:var(--muted);opacity:.5}
+.topbar-spacer{flex:1}
+.topbar-btn{
+  height:32px;padding:0 12px;border-radius:6px;display:inline-flex;align-items:center;gap:6px;
+  font-weight:700;font-size:12.5px;background:var(--panel-2);border:1px solid var(--border);transition:.12s;
+}
+.topbar-btn:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.icon-btn{
+  width:32px;height:32px;border-radius:6px;display:grid;place-items:center;
+  background:var(--panel-2);border:1px solid var(--border);transition:.12s;
+}
+.icon-btn:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 4px;background:var(--panel-2);border:1px solid var(--border);border-radius:99px}
+.user-chip .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:11px}
+.user-chip .un{font-size:12px;font-weight:700;line-height:1.1}
+.user-chip .ur{font-size:10px;color:var(--muted)}
+
+/* ---------- CONTENT ---------- */
+.content{padding:20px;flex:1;max-width:1700px;width:100%;margin:0 auto}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+/* Smart Buttons (Odoo) */
+.smart-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.smart-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:6px;
+  background:var(--panel);border:1px solid var(--border);font-size:12.5px;font-weight:600;
+  color:var(--muted);transition:.12s;box-shadow:var(--shadow-sm);
+}
+.smart-btn:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.smart-btn .sb-val{color:var(--text);font-weight:800;background:var(--panel-3);padding:0 6px;border-radius:4px;font-size:11.5px}
+
+/* Card */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel-2);border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.card-head h3{font-size:13px;font-weight:800;letter-spacing:-.1px}
+.card-head .sub{font-size:11px;color:var(--muted);font-weight:500}
+.card-body{padding:16px}
+
+/* Grid */
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g-2-1{grid-template-columns:2fr 1fr}
+.g-1-2{grid-template-columns:1fr 2fr}
+
+/* KPI cards */
+.kpi{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:14px 16px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:.15s;
+}
+.kpi:hover{box-shadow:var(--shadow)}
+.kpi::before{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:3px;height:100%;background:var(--c,var(--primary))}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kpi-ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--primary)) 12%,transparent);color:var(--c,var(--primary))}
+.kpi-val{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.kpi-lbl{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-top:1px}
+.kpi-delta{font-size:11px;font-weight:700;margin-top:6px;display:inline-flex;gap:4px;align-items:center}
+.up{color:var(--success)} .down{color:var(--danger)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;
+  font-weight:700;font-size:12.5px;transition:.12s;border:1px solid transparent;white-space:nowrap;
+  height:34px;
+}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 6px -1px rgba(113,75,103,.4)}
+.btn-primary:hover{background:var(--primary-2)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{filter:brightness(1.1)}
+.btn-ghost{background:var(--panel);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-sm{padding:4px 9px;font-size:11.5px;height:28px;border-radius:5px}
+.btn-icon{width:30px;height:30px;padding:0;justify-content:center;border-radius:6px}
+
+/* Chips / Status */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;
+  font-size:11px;font-weight:700;white-space:nowrap;
+}
+.chip::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.chip.active,.chip.paid,.chip.resolved,.chip.online{background:var(--success-soft);color:var(--success)}
+.chip.suspended,.chip.overdue,.chip.urgent,.chip.offline,.chip.expired{background:var(--danger-soft);color:var(--danger)}
+.chip.pending,.chip.unpaid,.chip.in_progress,.chip.used{background:var(--warn-soft);color:var(--warn)}
+.chip.open,.chip.new{background:var(--info-soft);color:var(--info)}
+.chip.closed,.chip.unused,.chip.disabled{background:var(--panel-3);color:var(--muted)}
+.chip.high{background:var(--danger-soft);color:var(--danger)}
+.chip.medium{background:var(--warn-soft);color:var(--warn)}
+.chip.low{background:var(--success-soft);color:var(--success)}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-lg)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{
+  text-align:start;padding:9px 14px;font-size:10.5px;font-weight:800;
+  color:var(--muted);background:var(--panel-2);border-bottom:1px solid var(--border);
+  white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;
+  position:sticky;top:0;z-index:1;
+}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:var(--panel-2)}
+.cell-user{display:flex;align-items:center;gap:9px}
+.avatar{
+  width:30px;height:30px;border-radius:7px;flex:0 0 30px;display:grid;place-items:center;
+  font-weight:800;font-size:11px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-2));
+}
+.cell-user .nm{font-weight:700;font-size:12.5px;line-height:1.2}
+.cell-user .sm{font-size:11px;color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.2px}
+.actions{display:flex;gap:4px}
+
+/* Toolbar / Filters */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.field{
+  display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--border);
+  border-radius:6px;padding:0 10px;height:34px;transition:.12s;
+}
+.field:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.field input,.field select{border:none;outline:none;background:transparent;height:100%;min-width:0;font-size:12.5px}
+.field.search{flex:1;min-width:220px;max-width:380px}
+.field.search input{width:100%}
+select{border:1px solid var(--border);background:var(--panel);border-radius:6px;padding:0 10px;height:34px;outline:none;font-weight:600;font-size:12.5px}
+select:focus{border-color:var(--primary)}
+.view-switch{display:inline-flex;background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:2px;gap:1px}
+.view-switch button{padding:4px 10px;border-radius:4px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.view-switch button.on{background:var(--panel);color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.form-group label .req{color:var(--danger)}
+.form-group input,.form-group select,.form-group textarea{
+  height:36px;border:1px solid var(--border);border-radius:6px;padding:0 11px;
+  background:var(--panel);outline:none;transition:.12s;width:100%;font-size:12.5px;
+}
+.form-group textarea{height:auto;padding:9px 11px;resize:vertical;min-height:70px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);
+}
+
+/* Modal */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(9,14,26,.55);backdrop-filter:blur(2px);
+  z-index:200;display:none;align-items:flex-start;justify-content:center;padding:40px 20px 20px;
+  overflow-y:auto;
+}
+.modal-backdrop.open{display:flex;animation:fade .15s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--panel);border-radius:12px;width:100%;max-width:680px;
+  box-shadow:var(--shadow-lg);animation:pop .2s cubic-bezier(.2,.9,.3,1.1);
+  overflow:hidden;
+}
+@keyframes pop{from{transform:scale(.97) translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel-2)}
+.modal-head h3{font-size:15px;font-weight:800}
+.modal-body{padding:20px;max-height:calc(100vh - 220px);overflow-y:auto}
+.modal-foot{display:flex;gap:8px;justify-content:flex-start;padding:13px 20px;border-top:1px solid var(--border);background:var(--panel-2)}
+.modal.wide{max-width:880px}
+.modal.xwide{max-width:1080px}
+
+/* Toasts */
+.toasts{position:fixed;bottom:20px;inset-inline-start:20px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:var(--panel);border:1px solid var(--border);border-inline-start:3px solid var(--success);
+  border-radius:8px;padding:11px 16px;box-shadow:var(--shadow-lg);
+  font-weight:700;font-size:12.5px;min-width:240px;animation:slideIn .2s ease;
+  display:flex;align-items:center;gap:9px;
+}
+.toast.err{border-inline-start-color:var(--danger)}
+.toast.info{border-inline-start-color:var(--accent)}
+@keyframes slideIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+/* Chart */
+.chart-box{position:relative;height:230px;width:100%}
+.chart-box canvas{width:100%;height:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.legend-dot{width:9px;height:9px;border-radius:2px}
+
+/* Mini lists */
+.mini-list{display:flex;flex-direction:column}
+.mini-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);transition:.1s}
+.mini-item:last-child{border-bottom:none}
+.mini-item:hover{background:var(--panel-2)}
+.mini-item .mi-main{flex:1;min-width:0}
+.mini-item .mi-t{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-item .mi-s{font-size:11px;color:var(--muted)}
+
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.kanban-col{background:var(--panel-2);border-radius:10px;padding:10px;border:1px solid var(--border)}
+.kanban-col-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px;font-weight:800;font-size:12px}
+.kanban-col-head .k-count{background:var(--panel);padding:1px 7px;border-radius:99px;font-size:10.5px;color:var(--muted);border:1px solid var(--border)}
+.kanban-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 11px;margin-bottom:7px;box-shadow:var(--shadow-sm);cursor:pointer;transition:.12s}
+.kanban-card:hover{border-color:var(--primary);transform:translateY(-1px)}
+.kanban-card .kc-title{font-weight:700;font-size:12.5px;margin-bottom:4px}
+.kanban-card .kc-sub{font-size:11px;color:var(--muted);margin-bottom:6px}
+.kanban-card .kc-foot{display:flex;align-items:center;justify-content:space-between}
+
+/* Detail view */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.detail-box{background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:10px 12px}
+.detail-box .dl{font-size:10.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.detail-box .dv{font-size:12.5px;font-weight:700;word-break:break-word}
+.section-title{font-size:12px;font-weight:800;margin:16px 0 9px;padding-bottom:6px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+
+/* Chatter (Odoo style) */
+.chatter{background:var(--panel-2);border-radius:8px;padding:12px;border:1px solid var(--border)}
+.chatter-msg{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.chatter-msg:last-child{border-bottom:none}
+.chatter-msg .av{width:26px;height:26px;border-radius:6px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:800;flex:0 0 26px}
+.chatter-msg .cm-body{flex:1}
+.chatter-msg .cm-h{font-weight:800;font-size:11.5px;margin-bottom:2px}
+.chatter-msg .cm-h span{color:var(--muted);font-weight:600;font-size:10.5px;margin-inline-start:5px}
+.chatter-msg .cm-t{font-size:12px;color:var(--text)}
+
+/* Plan cards */
+.plan-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;transition:.15s}
+.plan-card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow)}
+.plan-card .pc-bar{position:absolute;inset-block-start:0;inset-inline:0;height:3px;background:var(--c,var(--primary))}
+.plan-card .pc-type{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--c,var(--primary))}
+.plan-card .pc-name{font-weight:800;font-size:14px}
+.plan-card .pc-speed{font-size:11.5px;color:var(--muted);font-weight:600}
+.plan-card .pc-price{font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--c,var(--primary))}
+.plan-card .pc-price small{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0}
+.plan-card .pc-foot{display:flex;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border)}
+
+/* Empty state */
+.empty{padding:44px 20px;text-align:center;color:var(--muted)}
+.empty .e-ico{font-size:34px;opacity:.3;margin-bottom:8px}
+.empty h4{font-size:13px;font-weight:800;color:var(--text);margin-bottom:3px}
+.empty p{font-size:11.5px}
+
+/* Voucher grid */
+.vouchers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.voucher{background:var(--panel);border:1px dashed var(--border);border-radius:8px;padding:9px 11px;position:relative}
+.voucher .v-code{font-family:ui-monospace,monospace;font-weight:800;font-size:13px;color:var(--primary);letter-spacing:.5px}
+.voucher .v-meta{font-size:10.5px;color:var(--muted);margin-top:3px}
+.voucher .v-badge{position:absolute;top:7px;inset-inline-end:7px;font-size:9.5px;padding:1px 6px;border-radius:99px;font-weight:800;background:var(--success-soft);color:var(--success)}
+.voucher.used .v-code{color:var(--muted);text-decoration:line-through}
+
+/* Contract preview */
+.contract-preview{background:#fff;color:#111;padding:36px 44px;border-radius:8px;font-family:"Times New Roman",serif;direction:rtl;line-height:1.9;font-size:13.5px}
+.contract-preview h1{text-align:center;font-size:19px;margin-bottom:4px;font-family:"Segoe UI",sans-serif}
+.contract-preview .c-sub{text-align:center;color:#555;font-size:11px;margin-bottom:18px;font-family:"Segoe UI",sans-serif}
+.contract-preview .c-line{border-top:1px solid #333;margin:8px 0 16px}
+.contract-preview .c-row{display:flex;justify-content:space-between;margin:5px 0}
+.contract-preview .c-row b{min-width:150px;display:inline-block}
+.contract-preview .c-sig{display:flex;justify-content:space-between;margin-top:40px;font-family:"Segoe UI",sans-serif;font-size:12px}
+.contract-preview .c-sig div{text-align:center;width:45%}
+.contract-preview .c-sig .sig-line{border-top:1px solid #333;margin-top:36px;padding-top:6px}
+.contract-preview .c-article{margin:10px 0;text-align:justify}
+
+/* Responsive */
+@media (max-width:1200px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g-2-1,.g-1-2{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .g3,.g2{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .sidebar{transform:translateX(105%)}
+  .sidebar.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.5)}
+  .main{margin-inline-start:0}
+  .hamburger{display:grid}
+  .content{padding:12px}
+  .g4{grid-template-columns:1fr}
+  .user-chip .un,.user-chip .ur{display:none}
+  .topbar{padding:0 12px;gap:8px}
+  .breadcrumbs{display:none}
+}
+
+/* PRINT */
+@media print{
+  body *{visibility:hidden}
+  #printArea, #printArea *{visibility:visible}
+  #printArea{position:absolute;inset:0;padding:0;margin:0;background:#fff}
+  .contract-preview{box-shadow:none;border-radius:0;padding:20mm 18mm;font-size:12pt;line-height:1.8}
+  @page{size:A4;margin:0}
+}
 </style>
 </head>
 <body>
-<div id="root"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">NC</div>
+      <div>
+        <h1>NetCRM Pro</h1>
+        <span>ISP Management Suite</span>
+      </div>
+    </div>
+
+    <div class="nav-section">الرئيسية</div>
+    <button class="nav-item active" data-act="nav" data-view="dashboard">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      لوحة التحكم
+    </button>
+
+    <div class="nav-section">إدارة العملاء</div>
+    <button class="nav-item" data-act="nav" data-view="customers">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      المشتركون <span class="badge" id="badge-customers">0</span>
+    </button>
+    <button class="nav-item" data-act="nav" data-view="contracts">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h6"/></svg>
+      العقود
+    </button>
+
+    <div class="nav-section">الشبكة</div>
+    <button class="nav-item" data-act="nav" data-view="pppoe">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+      PPPoE
+    </button>
+    <button class="nav-item" data-act="nav" data-view="eap">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      EAP / Hotspot
+    </button>
+    <button class="nav-item" data-act="nav" data-view="plans">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
+      الباقات
+    </button>
+
+    <div class="nav-section">المالية</div>
+    <button class="nav-item" data-act="nav" data-view="invoices">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg>
+      الفواتير <span class="badge" id="badge-invoices">0</span>
+    </button>
+
+    <div class="nav-section">الدعم</div>
+    <button class="nav-item" data-act="nav" data-view="tickets">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      التذاكر <span class="badge" id="badge-tickets">0</span>
+    </button>
+
+    <div class="nav-section">النظام</div>
+    <button class="nav-item" data-act="nav" data-view="reports">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      التقارير
+    </button>
+    <button class="nav-item" data-act="nav" data-view="activity">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      سجل النشاط
+    </button>
+    <button class="nav-item" data-act="nav" data-view="settings">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      الإعدادات
+    </button>
+
+    <div class="sidebar-foot">NetCRM Pro v2.0 — Inspired by Odoo</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger icon-btn" data-act="menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="breadcrumbs" id="breadcrumbs">
+        <span class="bc">NetCRM</span>
+        <span class="sep">›</span>
+        <span class="bc cur">لوحة التحكم</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <button class="topbar-btn" data-act="theme" title="المظهر">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>المظهر</span>
+      </button>
+      <button class="topbar-btn" data-act="nav" data-view="settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m5.08 5.08 4.24 4.24M1 12h6m6 0h6M4.22 19.78l4.24-4.24m5.08-5.08 4.24-4.24"/></svg>
+        <span>الإعدادات</span>
+      </button>
+      <div class="user-chip">
+        <div class="av">م</div>
+        <div>
+          <div class="un">مدير النظام</div>
+          <div class="ur">admin@netcrm.pro</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal"></div>
+<div class="toasts" id="toasts"></div>
+<div id="printArea" style="display:none"></div>
+
 <script>
-const {useState,useEffect,useMemo}=React;const h=htm.bind(React.createElement);
-const cx=(...a)=>a.filter(Boolean).join(' ');
-const useLS=(k,init)=>{const [v,s]=useState(()=>{try{const r=localStorage.getItem(k);if(r)return JSON.parse(r)}catch(e){}return typeof init==='function'?init():init});
-useEffect(()=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},[v]);return [v,s]};
-const PLANS={'10 ميغا':25,'20 ميغا':40,'50 ميغا':65,'100 ميغا':100};
-const ST={active:'نشط',suspended:'معلق',expired:'منتهي'};
-const STC={active:'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',suspended:'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',expired:'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'};
-const CST={active:'ساري',renewal:'قيد التجديد',expired:'منتهي',void:'مفسوخ'};
-const ROLES={admin:'مدير النظام',staff:'مبيعات / خدمة عملاء',tech:'فني تركيب وصيانة'};
-const AREAS=['حي الأندلس','قرجي','الفرناج','سوق الجمعة','الهضبة','عين زارة'];
-const NAMES=['أحمد المبروك','سالم العجيلي','فاطمة الزروق','محمد بن عمران','عائشة الشريف','يوسف الفيتوري','خالد الترهوني','مريم السنوسي','إبراهيم الغرياني','نورا الككلي','عمر بوزيد','هدى المصراتي','علي الورفلي','سارة التاجوري'];
-const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
-const seedSubs=()=>NAMES.map((n,i)=>{const t=i%3==0?'EAP':'PPPoE',pl=Object.keys(PLANS)[i%4],st=i%5==0?'expired':i%5==1?'suspended':'active';
-return{id:'s'+(i+1),name:n,phone:'091'+(2000000+i*13579),area:AREAS[i%6],address:'شارع '+(i+3)+'، بجوار المسجد',plan:pl,type:t,status:st,start:day(-300+i*9),end:day(st=='expired'?-5-i:60+i*11),tech:i%2?'u4':'u3',
-pu:'user'+(100+i),pp:'Pw@'+(7000+i*37),pip:i%4==0?'10.10.'+i+'.2':'ديناميكي',pprof:'PPP-'+pl.split(' ')[0]+'M',
-ei:'id'+(100+i)+'@isp.ly',em:['EAP-PEAP','EAP-TLS','EAP-TTLS'][i%3],ec:'cert-'+(100+i)+'.pem',ev:'VLAN '+(20+i%5),
-inv:[{d:day(-90),a:PLANS[pl],paid:true},{d:day(-60),a:PLANS[pl],paid:true},{d:day(-30),a:PLANS[pl],paid:st=='active'}]}});
-const seedUsers=[{id:'u1',name:'سامي الإداري',role:'admin',active:true},{id:'u2',name:'ليلى - خدمة العملاء',role:'staff',active:true},{id:'u3',name:'عمر الفني',role:'tech',active:true},{id:'u4',name:'نادر الفني',role:'tech',active:true}];
-const seedContracts=()=>seedSubs().slice(0,8).map((s,i)=>({id:'c'+(i+1),no:'CN-'+(2026001+i),sub:s.id,start:s.start,end:s.end,months:12,plan:s.plan,fee:PLANS[s.plan],setup:i%2?0:50,status:['active','active','renewal','active','expired','active','void','active'][i],terms:'يلتزم المشترك بسداد الاشتراك في موعده، ويحق للشركة إيقاف الخدمة عند التأخر. الأجهزة المسلّمة عهدة على المشترك.'}));
-const seedTasks=()=>[['s2','تركيب','u4','new'],['s3','صيانة','u3','progress'],['s5','تركيب','u3','new'],['s6','صيانة','u4','done'],['s9','صيانة','u4','progress'],['s12','تركيب','u3','new']].map((t,i)=>({id:'t'+i,sub:t[0],kind:t[1],tech:t[2],status:t[3],note:'ضعف في الإشارة / تركيب راوتر جديد'}));
-const TS={new:'جديدة',progress:'جارية',done:'مكتملة'};
-const inp='w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-sky-500';
-const btn=(c='sky')=>`rounded-lg px-3 py-2 text-sm font-medium text-white bg-${c}-600 hover:bg-${c}-700 disabled:opacity-50`;
-const card='rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700';
-const Badge=({c,children})=>h`<span className=${cx('px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap',c)}>${children}</span>`;
-const TypeB=({t})=>h`<${Badge} c=${t=='EAP'?'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300':'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'}>${t}<//>`;
-const Modal=({title,onClose,children,wide})=>h`<div className="no-print fixed inset-0 z-50 bg-black/50 flex items-end md:items-center justify-center p-0 md:p-4" onClick=${onClose}>
-<div className=${cx(card,'w-full max-h-[92vh] overflow-auto rounded-b-none md:rounded-b-xl',wide?'md:max-w-3xl':'md:max-w-xl')} onClick=${e=>e.stopPropagation()}>
-<div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800"><b>${title}</b><button onClick=${onClose} className="text-xl px-2">✕</button></div>
-<div className="p-4">${children}</div></div></div>`;
-const Field=({l,children})=>h`<label className="block text-sm"><span className="block mb-1 text-slate-500 dark:text-slate-400">${l}</span>${children}</label>`;
-const Secret=({v})=>{const [s,set]=useState(false);const [ok,setOk]=useState(false);
-const cp=()=>{try{navigator.clipboard.writeText(v)}catch(e){};setOk(true);setTimeout(()=>setOk(false),1200)};
-return h`<span className="inline-flex items-center gap-2"><code dir="ltr" className="bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded">${s?v:'••••••••'}</code><button onClick=${()=>set(!s)} title="إظهار/إخفاء">${s?'🙈':'👁'}</button><button onClick=${cp} title="نسخ">${ok?'✔':'📋'}</button></span>`};
-const Row=({l,children})=>h`<div className="flex justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-slate-700 text-sm"><span className="text-slate-500">${l}</span><span>${children}</span></div>`;
-const Copy=({v})=>h`<${Secret} v=${v}/>`;
+/* ============================================================
+   1) DATA LAYER
+   ============================================================ */
+const KEY = 'isp_crm_pro_v2';
+let DB = null;
+let route = 'dashboard';
+let subView = {}; // view mode per page
+let filters = {
+  customers:{q:'',status:'',plan:''},
+  invoices:{q:'',status:''},
+  tickets:{q:'',status:''},
+  contracts:{q:''},
+  pppoe:{q:'',status:''},
+  eap:{q:'',status:''},
+};
 
-function ConnInfo({s}){
-return h`<div className="space-y-0">${s.type=='PPPoE'?h`<${React.Fragment}>
-<${Row} l="اسم المستخدم"><${Secret} v=${s.pu}/><//><${Row} l="كلمة المرور"><${Secret} v=${s.pp}/><//><${Row} l="عنوان IP"><code dir="ltr">${s.pip}</code><//><${Row} l="Profile / السيرفر"><code dir="ltr">${s.pprof}</code><//><//>`:h`<${React.Fragment}>
-<${Row} l="EAP Identity"><${Secret} v=${s.ei}/><//><${Row} l="طريقة المصادقة">${s.em}<//><${Row} l="الشهادة / الاعتماد"><${Secret} v=${s.ec}/><//><${Row} l="VLAN / SSID">${s.ev}<//><//>`}</div>`}
+const $ = id => document.getElementById(id);
+const uid = p => p + Math.random().toString(36).slice(2,7).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => d.toISOString().slice(0,10);
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const fmtDate = s => { if(!s) return '—'; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; };
+const fmtDateTime = s => { if(!s) return '—'; const d = new Date(s); return d.toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
+const money = n => Number(n||0).toLocaleString('en-US') + ' ' + (DB.settings.currency||'د.ل');
+const initials = n => (n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('');
+const planById = id => DB.plans.find(p=>p.id===id) || {name:'—',price:0,color:'#94a3b8',speed:0,type:'—'};
+const custById = id => DB.customers.find(c=>c.id===id) || {name:'—',phone:'—',email:'—',address:'—',planId:'',status:'—'};
+const eapProfileById = id => DB.eapProfiles.find(p=>p.id===id) || {name:'—',price:0,color:'#94a3b8'};
+const pppoeProfileById = id => DB.pppoeProfiles.find(p=>p.id===id) || {name:'—',rateDown:0,rateUp:0,color:'#94a3b8'};
 
-function SubForm({init,users,onSave,onClose}){
-const [f,setF]=useState(init||{name:'',phone:'',area:AREAS[0],address:'',plan:'20 ميغا',type:'PPPoE',status:'active',start:day(0),end:day(365),tech:'u3',pu:'',pp:'',pip:'ديناميكي',pprof:'',ei:'',em:'EAP-PEAP',ec:'',ev:'',inv:[]});
-const set=(k,v)=>setF(p=>({...p,[k]:v}));const I=(k,p={})=>h`<input className=${inp} value=${f[k]||''} onChange=${e=>set(k,e.target.value)} ...${p}/>`;
-const S=(k,o)=>h`<select className=${inp} value=${f[k]} onChange=${e=>set(k,e.target.value)}>${o.map(x=>h`<option key=${x[0]} value=${x[0]}>${x[1]}</option>`)}</select>`;
-return h`<${Modal} title=${init?'تعديل مشترك':'إضافة مشترك'} onClose=${onClose} wide>
-<div className="grid md:grid-cols-2 gap-3">
-<${Field} l="الاسم الكامل">${I('name')}<//><${Field} l="الهاتف">${I('phone',{dir:'ltr'})}<//>
-<${Field} l="الحي / المنطقة">${S('area',AREAS.map(a=>[a,a]))}<//><${Field} l="العنوان">${I('address')}<//>
-<${Field} l="الباقة">${S('plan',Object.keys(PLANS).map(a=>[a,a]))}<//><${Field} l="حالة الاشتراك">${S('status',Object.entries(ST))}<//>
-<${Field} l="تاريخ التفعيل">${I('start',{type:'date'})}<//><${Field} l="تاريخ الانتهاء">${I('end',{type:'date'})}<//>
-<${Field} l="الفني المسؤول">${S('tech',users.filter(u=>u.role=='tech').map(u=>[u.id,u.name]))}<//>
-<${Field} l="نوع الاتصال">${S('type',[['PPPoE','PPPoE'],['EAP','EAP']])}<//></div>
-<div className="mt-4 p-3 rounded-lg bg-slate-50 dark:bg-slate-900/50 grid md:grid-cols-2 gap-3">
-${f.type=='PPPoE'?h`<${React.Fragment}><${Field} l="PPPoE Username">${I('pu',{dir:'ltr'})}<//><${Field} l="كلمة المرور">${I('pp',{dir:'ltr'})}<//>
-<${Field} l="عنوان IP (ثابت أو ديناميكي)">${I('pip',{dir:'ltr'})}<//><${Field} l="السيرفر / Profile">${I('pprof',{dir:'ltr'})}<//><//>`:
-h`<${React.Fragment}><${Field} l="EAP Identity / Anonymous">${I('ei',{dir:'ltr'})}<//>
-<${Field} l="طريقة المصادقة">${S('em',['EAP-PEAP','EAP-TLS','EAP-TTLS'].map(x=>[x,x]))}<//>
-<${Field} l="الشهادة / بيانات الاعتماد">${I('ec',{dir:'ltr'})}<//><${Field} l="VLAN / SSID / نطاق التغطية">${I('ev',{dir:'ltr'})}<//><//>`}</div>
-<div className="mt-4 flex gap-2 justify-end"><button className=${btn('slate')} onClick=${onClose}>إلغاء</button><button className=${btn()} disabled=${!f.name} onClick=${()=>onSave(f)}>حفظ</button></div><//>`}
+const STATUS_AR = {active:'نشط',suspended:'موقوف',pending:'قيد التفعيل'};
+const INV_AR = {paid:'مدفوعة',unpaid:'غير مدفوعة',overdue:'متأخرة'};
+const TICKET_AR = {open:'مفتوحة',in_progress:'قيد المعالجة',resolved:'تم الحل',closed:'مغلقة'};
+const PRIORITY_AR = {urgent:'عاجلة',high:'عالية',medium:'متوسطة',low:'منخفضة'};
+const TYPE_AR = {fiber:'ألياف بصرية',adsl:'ADSL',wireless:'لاسلكي',business:'أعمال'};
+const PPPOE_AR = {online:'متصل',offline:'غير متصل',expired:'منتهي',disabled:'معطل'};
+const EAP_AR = {unused:'غير مستخدم',used:'مستخدم',expired:'منتهي',disabled:'معطل'};
 
-function SubView({s,users,can,onEdit,onPrint,onClose,onPay}){
-const tech=users.find(u=>u.id==s.tech);
-return h`<${Modal} title=${s.name} onClose=${onClose} wide><div className="grid md:grid-cols-2 gap-6">
-<div><h4 className="font-bold mb-2">البيانات الشخصية</h4>
-<${Row} l="الهاتف"><span dir="ltr">${s.phone}</span><//><${Row} l="المنطقة">${s.area}<//><${Row} l="العنوان">${s.address}<//><${Row} l="الباقة">${s.plan}<//>
-<${Row} l="الحالة"><${Badge} c=${STC[s.status]}>${ST[s.status]}<//><//><${Row} l="التفعيل">${s.start}<//><${Row} l="الانتهاء">${s.end}<//><${Row} l="الفني">${tech?tech.name:'-'}<//></div>
-<div><h4 className="font-bold mb-2">بيانات الاتصال <${TypeB} t=${s.type}/></h4><${ConnInfo} s=${s}/>
-<h4 className="font-bold mt-4 mb-2">سجل الفواتير</h4>${s.inv.map((v,i)=>h`<div key=${i} className="flex justify-between text-sm py-1"><span>${v.d}</span><span>${v.a} د.ل</span><${Badge} c=${v.paid?STC.active:STC.expired}>${v.paid?'مدفوعة':'غير مدفوعة'}<//></div>`)}
-${can.edit?h`<button className=${btn('emerald')+' mt-2'} onClick=${onPay}>+ تسجيل دفعة</button>`:null}</div></div>
-<div className="flex flex-wrap gap-2 justify-end mt-4">${can.print?h`<button className=${btn('slate')} onClick=${()=>onPrint('receipt')}>🖨 ملخص اشتراك</button>`:null}<button className=${btn('slate')} onClick=${()=>onPrint('workorder')}>🛠 أمر عمل</button>${can.edit?h`<button className=${btn()} onClick=${onEdit}>تعديل</button>`:null}</div><//>`}
+function logActivity(action, entity, detail){
+  DB.activity.unshift({
+    id: uid('ACT'),
+    ts: new Date().toISOString(),
+    user: 'مدير النظام',
+    action, entity, detail
+  });
+  if(DB.activity.length > 500) DB.activity.length = 500;
+}
 
-function PrintDoc({kind,s,c,onClose}){
-const T={contract:'عقد اشتراك خدمة إنترنت',receipt:'ملخص اشتراك',workorder:'أمر عمل فني'}[kind];
-return h`<${Modal} title=${T} onClose=${onClose} wide>
-<div className="no-print mb-3 text-left"><button className=${btn()} onClick=${()=>window.print()}>🖨 طباعة</button></div>
-<div id="printable" className="bg-white text-black p-6 rounded border text-sm leading-7">
-<div className="flex justify-between border-b-2 border-black pb-3 mb-4"><div><h2 className="text-xl font-bold">شركة الشبكة السريعة للاتصالات</h2><div>طرابلس – هاتف: 0910000000</div></div><div className="text-left">التاريخ: ${day(0)}<br/>${c?'رقم العقد: '+c.no:'رقم المشترك: '+s.id.toUpperCase()}</div></div>
-<h3 className="text-center text-lg font-bold mb-4">${T}</h3>
-<table className="w-full border-collapse mb-4"><tbody>${[['اسم المشترك',s.name],['الهاتف',s.phone],['العنوان',s.area+' – '+s.address],['الباقة',s.plan],['نوع الاتصال',s.type],
-...(s.type=='PPPoE'?[['اسم مستخدم PPPoE',s.pu],['عنوان IP',s.pip],['Profile',s.pprof]]:[['EAP Identity',s.ei],['المصادقة',s.em],['VLAN / SSID',s.ev]]),
-...(c?[['مدة الالتزام',c.months+' شهراً'],['بداية العقد',c.start],['نهاية العقد',c.end],['الاشتراك الشهري',c.fee+' د.ل'],['رسوم التركيب',c.setup+' د.ل'],['حالة العقد',CST[c.status]]]:[['تاريخ التفعيل',s.start],['تاريخ الانتهاء',s.end]])].map(r=>h`<tr key=${r[0]}><td className="border border-black p-1.5 bg-slate-100 w-1/3 font-bold">${r[0]}</td><td className="border border-black p-1.5">${r[1]}</td></tr>`)}</tbody></table>
-${c?h`<div className="mb-4"><b>الشروط والأحكام:</b><p>${c.terms}</p></div>`:null}
-${kind=='workorder'?h`<div className="mb-4"><b>ملاحظات الفني:</b><div className="border border-black h-20 mt-1"></div></div>`:null}
-<div className="grid grid-cols-3 gap-4 mt-10 text-center">${['توقيع المشترك','توقيع الموظف المختص','الختم'].map(x=>h`<div key=${x}><div className="border border-black h-20 mb-1"></div>${x}</div>`)}</div></div><//>`}
+/* ---------- Seed ---------- */
+function seedData(){
+  const plans = [
+    {id:'P1',name:'فايبر 50 ميجا',speed:50,price:120,type:'fiber',color:'#2563eb',service:'pppoe'},
+    {id:'P2',name:'فايبر 100 ميجا',speed:100,price:180,type:'fiber',color:'#0ea5e9',service:'pppoe'},
+    {id:'P3',name:'فايبر 200 ميجا',speed:200,price:280,type:'fiber',color:'#8b5cf6',service:'pppoe'},
+    {id:'P4',name:'ADSL 16 ميجا',speed:16,price:80,type:'adsl',color:'#f59e0b',service:'pppoe'},
+    {id:'P5',name:'لاسلكي 20 ميجا',speed:20,price:100,type:'wireless',color:'#10b981',service:'pppoe'},
+    {id:'P6',name:'أعمال 500 ميجا',speed:500,price:900,type:'business',color:'#ef4444',service:'pppoe'},
+  ];
+  const pppoeProfiles = [
+    {id:'PP1',name:'PPPoE-50M',rateDown:'50M',rateUp:'10M',price:120,pool:'pool-home',color:'#2563eb'},
+    {id:'PP2',name:'PPPoE-100M',rateDown:'100M',rateUp:'20M',price:180,pool:'pool-home',color:'#0ea5e9'},
+    {id:'PP3',name:'PPPoE-200M',rateDown:'200M',rateUp:'40M',price:280,pool:'pool-premium',color:'#8b5cf6'},
+    {id:'PP4',name:'PPPoE-Business',rateDown:'500M',rateUp:'100M',price:900,pool:'pool-biz',color:'#ef4444'},
+    {id:'PP5',name:'PPPoE-ADSL16',rateDown:'16M',rateUp:'4M',price:80,pool:'pool-basic',color:'#f59e0b'},
+  ];
+  const eapProfiles = [
+    {id:'E1',name:'Hotspot ساعة',duration:60,price:5,quota:0,color:'#10b981'},
+    {id:'E2',name:'Hotspot 3 ساعات',duration:180,price:10,quota:0,color:'#0ea5e9'},
+    {id:'E3',name:'Hotspot يوم كامل',duration:1440,price:25,quota:0,color:'#8b5cf6'},
+    {id:'E4',name:'Hotspot أسبوع',duration:10080,price:80,quota:0,color:'#f59e0b'},
+    {id:'E5',name:'Hotspot 5GB',duration:1440,price:15,quota:5120,color:'#ec4899'},
+  ];
 
-function Subs({subs,setSubs,users,me,can,openView,compact}){
-const [q,setQ]=useState('');const [fs,setFs]=useState('');const [ft,setFt]=useState('');const [fa,setFa]=useState('');const [fw,setFw]=useState('');const [form,setForm]=useState(null);
-const list=useMemo(()=>subs.filter(s=>(me.role!='tech'||s.tech==me.id)&&(!q||(s.name+s.phone+s.pu+s.ei).includes(q))&&(!fs||s.status==fs)&&(!ft||s.type==ft)&&(!fa||s.area==fa)&&(!fw||s.tech==fw)),[subs,q,fs,ft,fa,fw,me]);
-const sel=(v,set,ph,o)=>h`<select className=${inp+' md:w-auto'} value=${v} onChange=${e=>set(e.target.value)}><option value="">${ph}</option>${o.map(x=>h`<option key=${x[0]} value=${x[0]}>${x[1]}</option>`)}</select>`;
-const save=f=>{setSubs(p=>f.id?p.map(x=>x.id==f.id?f:x):[{...f,id:'s'+Date.now()},...p]);setForm(null)};
-return h`<div className=${card+' p-3'}>
-<div className="flex flex-wrap gap-2 mb-3"><input className=${inp+' md:w-56'} placeholder="🔍 بحث بالاسم أو الهاتف أو اسم المستخدم" value=${q} onChange=${e=>setQ(e.target.value)}/>
-${sel(fs,setFs,'كل الحالات',Object.entries(ST))}${sel(ft,setFt,'كل الأنواع',[['PPPoE','PPPoE'],['EAP','EAP']])}${sel(fa,setFa,'كل المناطق',AREAS.map(a=>[a,a]))}
-${me.role!='tech'?sel(fw,setFw,'كل الفنيين',users.filter(u=>u.role=='tech').map(u=>[u.id,u.name])):null}
-${can.add&&!compact?h`<button className=${btn()+' me-auto'} onClick=${()=>setForm({})}>+ مشترك جديد</button>`:null}</div>
-<div className="overflow-x-auto"><table className="w-full text-sm text-right"><thead className="text-slate-500"><tr>${['المشترك','المنطقة','الباقة','الاتصال','الحالة','الانتهاء',''].map(x=>h`<th key=${x} className="p-2 font-medium">${x}</th>`)}</tr></thead><tbody>
-${list.slice(0,compact?6:99).map(s=>h`<tr key=${s.id} className="border-t border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer" onClick=${()=>openView(s.id)}>
-<td className="p-2"><b>${s.name}</b><div className="text-xs text-slate-500" dir="ltr">${s.phone}</div></td><td className="p-2">${s.area}</td><td className="p-2">${s.plan}</td><td className="p-2"><${TypeB} t=${s.type}/></td>
-<td className="p-2"><${Badge} c=${STC[s.status]}>${ST[s.status]}<//></td><td className="p-2">${s.end}</td>
-<td className="p-2 whitespace-nowrap" onClick=${e=>e.stopPropagation()}>${can.edit?h`<button className="px-1" onClick=${()=>setForm(s)}>✏️</button>`:null}${can.del?h`<button className="px-1" onClick=${()=>confirm('حذف المشترك؟')&&setSubs(p=>p.filter(x=>x.id!=s.id))}>🗑</button>`:null}</td></tr>`)}
-</tbody></table>${list.length?null:h`<p className="text-center text-slate-500 p-6">لا توجد نتائج</p>`}</div>
-${form?h`<${SubForm} init=${form.id?form:null} users=${users} onSave=${save} onClose=${()=>setForm(null)}/>`:null}</div>`}
+  const people = [
+    ['أحمد محمد الشريف','0913456781','ahmed.sherif@mail.com','طرابلس - حي الأندلس','P2','active'],
+    ['فاطمة عبدالله','0925551122','fatima.a@mail.com','بنغازي - الفويهات','P1','active'],
+    ['محمد علي الزوي','0917788990','mzawi@mail.com','مصراتة - الزروق','P4','suspended'],
+    ['سارة إبراهيم','0941234567','sara.ib@mail.com','طرابلس - حي دمشق','P3','active'],
+    ['عمر خالد المنصوري','0923344556','omar.m@mail.com','زليتن - المركز','P5','active'],
+    ['ليلى حسن','0912233445','layla.h@mail.com','الخمس - وسط المدينة','P1','pending'],
+    ['يوسف الطاهر','0945566778','yousef.t@mail.com','بنغازي - الصابري','P6','active'],
+    ['نورا سالم','0916677889','nora.s@mail.com','طرابلس - قرجيز','P2','active'],
+    ['خالد عمران','0927788991','khaled.o@mail.com','سبها - المهدية','P4','suspended'],
+    ['مريم أحمد','0948899002','mariam.a@mail.com','طرابلس - تاجوراء','P1','active'],
+    ['عبدالرحمن سعيد','0919900113','abdo.s@mail.com','الزاوية - الحرشة','P5','active'],
+    ['هند مصطفى','0920011224','hind.m@mail.com','بنغازي - السلماني','P2','active'],
+    ['سامي الفيتوري','0941122335','sami.f@mail.com','مصراتة - القصر','P3','pending'],
+    ['إيمان عبدالسلام','0912233446','iman.a@mail.com','طرابلس - سوق الجمعة','P1','active'],
+    ['طارق الورفلي','0913344557','tarek.w@mail.com','طرابلس - عين زارة','P2','active'],
+    ['حنان بشير','0924455668','hanan.b@mail.com','بنغازي - القوارشة','P3','active'],
+  ];
 
-function Dash({subs,tasks,contracts,users,me,can,setSubs,openView}){
-const my=me.role=='tech'?tasks.filter(t=>t.tech==me.id):tasks;
-const C=[['المشتركون النشطون',subs.filter(s=>s.status=='active').length,'📶','emerald'],['العقود السارية',contracts.filter(c=>c.status=='active').length,'📄','sky'],['منتهية / معلقة',subs.filter(s=>s.status!='active').length,'⚠️','rose'],['مهام جارية',my.filter(t=>t.status!='done').length,'🛠','amber']];
-return h`<div className="space-y-4"><div className="grid grid-cols-2 lg:grid-cols-4 gap-3">${C.map(c=>h`<div key=${c[0]} className=${card+' p-4'}><div className="text-2xl">${c[2]}</div><div className="text-3xl font-bold mt-1">${c[1]}</div><div className="text-sm text-slate-500">${c[0]}</div></div>`)}</div>
-<h3 className="font-bold">المشتركون</h3><${Subs} subs=${subs} setSubs=${setSubs} users=${users} me=${me} can=${can} openView=${openView} compact/></div>`}
+  const now = new Date();
+  const customers = [], invoices = [], tickets = [], contracts = [], pppoeSecrets = [], eapUsers = [], payments = [], activity = [];
 
-function Contracts({contracts,setContracts,subs,can,setDoc}){
-const [f,setF]=useState(null);const sn=id=>(subs.find(s=>s.id==id)||{}).name;
-const add=()=>{const s=subs.find(x=>x.id==f.sub);setContracts(p=>[{id:'c'+Date.now(),no:'CN-'+(2026001+p.length),sub:s.id,start:day(0),end:day(f.months*30),months:+f.months,plan:s.plan,fee:PLANS[s.plan],setup:+f.setup,status:'active',terms:'يلتزم المشترك بسداد الاشتراك في موعده، ويحق للشركة إيقاف الخدمة عند التأخر.'},...p]);setF(null)};
-return h`<div className=${card+' p-3'}><div className="flex justify-between mb-3"><h3 className="font-bold">العقود</h3>${can.contract?h`<button className=${btn()} onClick=${()=>setF({sub:subs[0].id,months:12,setup:50})}>+ عقد جديد</button>`:null}</div>
-<div className="overflow-x-auto"><table className="w-full text-sm text-right"><thead className="text-slate-500"><tr>${['الرقم','المشترك','الباقة','المدة','الرسوم','الحالة',''].map(x=>h`<th key=${x} className="p-2 font-medium">${x}</th>`)}</tr></thead><tbody>
-${contracts.map(c=>h`<tr key=${c.id} className="border-t border-slate-100 dark:border-slate-700"><td className="p-2">${c.no}</td><td className="p-2">${sn(c.sub)}</td><td className="p-2">${c.plan}</td><td className="p-2">${c.months} شهراً</td><td className="p-2">${c.fee} د.ل</td>
-<td className="p-2">${can.contract?h`<select className=${inp+' w-28'} value=${c.status} onChange=${e=>setContracts(p=>p.map(x=>x.id==c.id?{...x,status:e.target.value}:x))}>${Object.entries(CST).map(o=>h`<option key=${o[0]} value=${o[0]}>${o[1]}</option>`)}</select>`:CST[c.status]}</td>
-<td className="p-2"><button className=${btn()} onClick=${()=>setDoc({kind:'contract',s:subs.find(s=>s.id==c.sub),c})}>معاينة / طباعة</button></td></tr>`)}</tbody></table></div>
-${f?h`<${Modal} title="إنشاء عقد" onClose=${()=>setF(null)}><div className="grid gap-3"><${Field} l="المشترك"><select className=${inp} value=${f.sub} onChange=${e=>setF({...f,sub:e.target.value})}>${subs.map(s=>h`<option key=${s.id} value=${s.id}>${s.name}</option>`)}</select><//>
-<${Field} l="مدة الالتزام (أشهر)"><input type="number" className=${inp} value=${f.months} onChange=${e=>setF({...f,months:e.target.value})}/><//><${Field} l="رسوم التركيب"><input type="number" className=${inp} value=${f.setup} onChange=${e=>setF({...f,setup:e.target.value})}/><//>
-<button className=${btn()} onClick=${add}>إنشاء</button></div><//>`:null}</div>`}
+  people.forEach((p, i) => {
+    const plan = plans.find(x=>x.id===p[4]);
+    const join = addDays(now, -(30 + (i*37)%640));
+    const expiry = p[5]==='suspended' ? addDays(now,-(5+i%20)) : addDays(now, 3+(i*13)%55);
+    const cid = uid('C');
+    const c = {
+      id: cid, ref: 'C' + String(1000+i),
+      name: p[0], phone: p[1], email: p[2], address: p[3],
+      planId: p[4], status: p[5],
+      joinDate: iso(join), expiryDate: iso(expiry),
+      ip: `10.10.${(i%6)+1}.${20+i}`,
+      mac: 'A4:2B:' + Array.from({length:4},()=>Math.random().toString(16).slice(2,4).toUpperCase()).join(':'),
+      balance: p[5]==='suspended' ? plan.price * (1+i%3) : (i%4===0 ? plan.price : 0),
+      notes: '', service: plan.service,
+      createdAt: join.toISOString(),
+    };
+    customers.push(c);
 
-function Tasks({tasks,setTasks,subs,users,me,openView}){
-const list=tasks.filter(t=>me.role!='tech'||t.tech==me.id);
-return h`<div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">${list.map(t=>{const s=subs.find(x=>x.id==t.sub)||{};return h`<div key=${t.id} className=${card+' p-4'}>
-<div className="flex justify-between"><b>${t.kind} – ${s.name}</b><${Badge} c=${t.status=='done'?STC.active:t.status=='new'?STC.suspended:'bg-sky-100 text-sky-700'}>${TS[t.status]}<//></div>
-<div className="text-sm text-slate-500 my-1">${s.area} · ${s.address}</div><div className="text-sm">${t.note}</div><div className="text-xs mt-1">الفني: ${(users.find(u=>u.id==t.tech)||{}).name} · <${TypeB} t=${s.type}/></div>
-<div className="flex gap-2 mt-3"><button className=${btn('slate')} onClick=${()=>openView(s.id)}>بيانات الاتصال</button>
-<select className=${inp+' w-32'} value=${t.status} onChange=${e=>setTasks(p=>p.map(x=>x.id==t.id?{...x,status:e.target.value}:x))}>${Object.entries(TS).map(o=>h`<option key=${o[0]} value=${o[0]}>${o[1]}</option>`)}</select></div></div>`})}</div>`}
+    /* PPPoE secret */
+    pppoeSecrets.push({
+      id: uid('PP'), customerId: cid,
+      username: 'user' + String(1000+i),
+      password: 'ppp' + Math.random().toString(36).slice(2,10),
+      profileId: plan.id==='P1'?'PP1':plan.id==='P2'?'PP2':plan.id==='P3'?'PP3':plan.id==='P6'?'PP4':'PP5',
+      service: 'pppoe', ip: c.ip, mac: c.mac,
+      status: p[5]==='suspended'?'disabled':'online',
+      lastSeen: p[5]==='suspended' ? null : new Date(Date.now()-Math.random()*3600000).toISOString(),
+      bytesIn: Math.floor(Math.random()*50000000000),
+      bytesOut: Math.floor(Math.random()*10000000000),
+      createdAt: join.toISOString(),
+    });
 
-function Users({users,setUsers,me,setMe}){
-const [f,setF]=useState(null);
-return h`<div className=${card+' p-3'}><div className="flex justify-between mb-3"><h3 className="font-bold">المستخدمون والصلاحيات</h3><button className=${btn()} onClick=${()=>setF({name:'',role:'staff',active:true})}>+ مستخدم</button></div>
-${users.map(u=>h`<div key=${u.id} className="flex flex-wrap items-center gap-2 py-2 border-t border-slate-100 dark:border-slate-700"><b className="flex-1">${u.name}</b><${Badge} c="bg-slate-100 dark:bg-slate-700">${ROLES[u.role]}<//><${Badge} c=${u.active?STC.active:STC.expired}>${u.active?'مفعّل':'معطّل'}<//>
-<button onClick=${()=>setF(u)}>✏️</button><button disabled=${u.id==me} onClick=${()=>setUsers(p=>p.map(x=>x.id==u.id?{...x,active:!x.active}:x))}>${u.active?'⛔':'✅'}</button></div>`)}
-<p className="text-xs text-slate-500 mt-3">الصلاحيات: المدير = كل شيء · المبيعات = إضافة/تعديل العملاء والعقود دون حذف · الفني = المهام وبيانات الاتصال فقط.</p>
-${f?h`<${Modal} title=${f.id?'تعديل مستخدم':'مستخدم جديد'} onClose=${()=>setF(null)}><div className="grid gap-3"><${Field} l="الاسم"><input className=${inp} value=${f.name} onChange=${e=>setF({...f,name:e.target.value})}/><//>
-<${Field} l="الدور"><select className=${inp} value=${f.role} onChange=${e=>setF({...f,role:e.target.value})}>${Object.entries(ROLES).map(o=>h`<option key=${o[0]} value=${o[0]}>${o[1]}</option>`)}</select><//>
-<button className=${btn()} disabled=${!f.name} onClick=${()=>{setUsers(p=>f.id?p.map(x=>x.id==f.id?f:x):[...p,{...f,id:'u'+Date.now()}]);setF(null)}}>حفظ</button></div><//>`:null}</div>`}
+    /* Invoices */
+    for(let m=5;m>=1;m--){
+      const d = new Date(now.getFullYear(), now.getMonth()-m, 3+(i%24));
+      invoices.push({id:uid('INV'),ref:'INV/'+d.getFullYear()+'/'+String(1000+i*10+m),customerId:cid,planId:c.planId,amount:plan.price,issue:iso(d),due:iso(addDays(d,14)),status:'paid',method:['نقدي','تحويل بنكي','بطاقة'][i%3]});
+    }
+    const d0 = new Date(now.getFullYear(), now.getMonth(), 3+(i%24));
+    let st = 'paid';
+    if(c.status==='pending') st='unpaid';
+    else if(i%7===0) st='overdue';
+    else if(i%5===0) st='unpaid';
+    invoices.push({id:uid('INV'),ref:'INV/'+d0.getFullYear()+'/'+String(2000+i),customerId:cid,planId:c.planId,amount:plan.price,issue:iso(d0),due:iso(st==='overdue'?addDays(now,-(2+i%9)):addDays(d0,14)),status:st,method:st==='paid'?'نقدي':null});
 
-function App(){
-const [subs,setSubs]=useLS('crm_subs',seedSubs);const [users,setUsers]=useLS('crm_users',seedUsers);const [contracts,setContracts]=useLS('crm_contracts',seedContracts);const [tasks,setTasks]=useLS('crm_tasks',seedTasks);
-const [meId,setMeId]=useLS('crm_me','u1');const [dark,setDark]=useLS('crm_dark',()=>matchMedia('(prefers-color-scheme: dark)').matches);
-const [page,setPage]=useState('dash');const [viewId,setViewId]=useState(null);const [doc,setDoc]=useState(null);const [edit,setEdit]=useState(null);
-useEffect(()=>{document.documentElement.classList.toggle('dark',dark)},[dark]);
-const me=users.find(u=>u.id==meId)||users[0];const r=me.role;
-const can={add:r!='tech',edit:r!='tech',del:r=='admin',contract:r!='tech',print:r!='tech'};
-const nav=[['dash','📊','الرئيسية',1],['subs','👥','المشتركون',1],['contracts','📄','العقود',r!='tech'],['tasks','🛠','المهام',1],['users','🔐','المستخدمون',r=='admin']].filter(n=>n[3]);
-useEffect(()=>{if(!nav.find(n=>n[0]==page))setPage(r=='tech'?'tasks':'dash')},[r]);
-const view=subs.find(s=>s.id==viewId);
-const P={subs,setSubs,users,me,can,tasks,setTasks,contracts,setContracts,openView:setViewId,setDoc};
-return h`<div className="min-h-screen md:flex text-slate-800 dark:text-slate-200 no-print-root">
-<aside className="no-print hidden md:flex flex-col w-56 shrink-0 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 p-3 gap-1 sticky top-0 h-screen"><div className="text-lg font-bold p-2 text-sky-600">📡 ISP CRM</div>
-${nav.map(n=>h`<button key=${n[0]} onClick=${()=>setPage(n[0])} className=${cx('text-right rounded-lg px-3 py-2',page==n[0]?'bg-sky-600 text-white':'hover:bg-slate-100 dark:hover:bg-slate-700')}>${n[1]} ${n[2]}</button>`)}</aside>
-<main className="flex-1 min-w-0 pb-20 md:pb-6"><header className="no-print flex flex-wrap items-center gap-2 p-3 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30">
-<b className="md:hidden text-sky-600">📡 ISP CRM</b><span className="flex-1"></span>
-<select className=${inp+' w-auto'} value=${meId} onChange=${e=>setMeId(e.target.value)} title="تبديل المستخدم">${users.filter(u=>u.active).map(u=>h`<option key=${u.id} value=${u.id}>${u.name} (${ROLES[u.role]})</option>`)}</select>
-<button className="text-xl px-2" onClick=${()=>setDark(!dark)}>${dark?'☀️':'🌙'}</button></header>
-<div className="no-print p-3 md:p-5">
-${page=='dash'?h`<${Dash} ...${P}/>`:page=='subs'?h`<${Subs} ...${P}/>`:page=='contracts'?h`<${Contracts} ...${P}/>`:page=='tasks'?h`<${Tasks} ...${P}/>`:h`<${Users} users=${users} setUsers=${setUsers} me=${meId} setMe=${setMeId}/>`}</div></main>
-<nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 flex bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700" style=${{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>${nav.map(n=>h`<button key=${n[0]} onClick=${()=>setPage(n[0])} className=${cx('flex-1 py-2 text-xs',page==n[0]&&'text-sky-600 font-bold')}><div className="text-lg">${n[1]}</div>${n[2]}</button>`)}</nav>
-${view?h`<${SubView} s=${view} users=${users} can=${can} onClose=${()=>setViewId(null)} onEdit=${()=>{setEdit(view);setViewId(null)}} onPrint=${k=>{setDoc({kind:k,s:view});}} onPay=${()=>setSubs(p=>p.map(x=>x.id==view.id?{...x,status:'active',end:day(30),inv:[...x.inv,{d:day(0),a:PLANS[x.plan],paid:true}]}:x))}/>`:null}
-${edit?h`<${SubForm} init=${edit} users=${users} onSave=${f=>{setSubs(p=>p.map(x=>x.id==f.id?f:x));setEdit(null)}} onClose=${()=>setEdit(null)}/>`:null}
-${doc?h`<${PrintDoc} ...${doc} onClose=${()=>setDoc(null)}/>`:null}</div>`}
-ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
+    /* Contract */
+    contracts.push({
+      id: uid('CT'), ref: 'CT/'+join.getFullYear()+'/'+String(100+i),
+      customerId: cid, planId: c.planId,
+      startDate: iso(join), endDate: iso(addDays(join,365)),
+      signedAt: iso(join), status: 'active',
+      signedBy: p[0], notes: '',
+    });
+
+    /* EAP users (for some) */
+    if(i % 4 === 0){
+      eapUsers.push({
+        id: uid('EU'), ref: 'EAP-' + String(5000+i),
+        customerId: i%8===0 ? cid : null,
+        username: 'hs' + String(5000+i),
+        password: Math.random().toString(36).slice(2,8).toUpperCase(),
+        profileId: eapProfiles[i % eapProfiles.length].id,
+        status: i%3===0?'used':'unused',
+        createdAt: join.toISOString(),
+        expiresAt: addDays(now, 7 + (i%30)).toISOString(),
+        mac: null,
+      });
+    }
+  });
+
+  /* Tickets */
+  const subj = [
+    ['انقطاع الإنترنت بشكل متكرر','high','open','انقطاع'],
+    ['بطء شديد في السرعة','medium','in_progress','أداء'],
+    ['لا يمكن الاتصال بالشبكة','urgent','open','انقطاع'],
+    ['فاتورة خاطئة عن الشهر الماضي','low','resolved','فواتير'],
+    ['طلب نقل خط إلى عنوان جديد','medium','in_progress','خدمات'],
+    ['تغيير الباقة إلى سرعة أعلى','low','resolved','خدمات'],
+    ['جهاز الراوتر معطل','high','open','أجهزة'],
+    ['انقطاع متكرر في أوقات الذروة','high','in_progress','أداء'],
+    ['طلب تفعيل اشتراك جديد','medium','closed','خدمات'],
+    ['مشكلة في إعدادات DNS','low','closed','أداء'],
+    ['الراوتر يسخن ويطفئ تلقائياً','medium','open','أجهزة'],
+    ['تأخر في تركيب الخط','high','in_progress','تركيب'],
+    ['PPPoE لا يعمل بعد تغيير الراوتر','urgent','open','PPPoE'],
+    ['كلمة سر Hotspot لا تعمل','medium','open','EAP'],
+  ];
+  subj.forEach((s, i) => {
+    const c = customers[i % customers.length];
+    const d = addDays(now, -(i*3+1));
+    tickets.push({
+      id: uid('TK'), ref: 'TK/'+String(300+i),
+      customerId: c.id, subject: s[0], priority: s[1],
+      status: s[2], category: s[3], date: iso(d),
+      desc: 'تم استلام الطلب من المشترك وسيتم المتابعة من قبل الفريق الفني.',
+      assignee: ['الفريق الفني','قسم الشبكات','الدعم الفني'][i%3],
+      messages: [{id:uid('M'),author:'مدير النظام',date:d.toISOString(),text:'تم فتح التذكرة.'}]
+    });
+  });
+
+  /* Activity seed */
+  for(let i=0;i<8;i++){
+    activity.push({
+      id: uid('ACT'),
+      ts: new Date(Date.now()-i*3600000*3).toISOString(),
+      user: ['مدير النظام','الفريق الفني','المحاسب'][i%3],
+      action: ['create','update','payment','login'][i%4],
+      entity: ['customer','invoice','ticket','pppoe'][i%4],
+      detail: 'عملية تلقائية تجريبية #'+(i+1)
+    });
+  }
+
+  return {
+    plans, pppoeProfiles, eapProfiles,
+    customers, invoices, tickets, contracts, pppoeSecrets, eapUsers, payments, activity,
+    settings: {
+      company: 'شركة النور للإنترنت',
+      companyName: 'شركة النور لتقنية المعلومات والاتصالات',
+      companyReg: 'س.ت 12345/2020',
+      currency: 'د.ل',
+      phone: '091-0000000',
+      email: 'info@alnoor-isp.ly',
+      address: 'طرابلس - ليبيا',
+      taxId: '3000123456',
+      contractPrefix: 'CT',
+      logoText: 'النور',
+    }
+  };
+}
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  const d = seedData();
+  localStorage.setItem(KEY, JSON.stringify(d));
+  return d;
+}
+function saveDB(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+
+function toast(msg, type='ok'){
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type==='err'?'err':type==='info'?'info':'');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(10px)';t.style.transition='.3s';}, 2400);
+  setTimeout(()=>t.remove(), 2750);
+}
+
+/* ============================================================
+   2) MODAL
+   ============================================================ */
+function showModal(html, wide){
+  $('modal').innerHTML = `<div class="modal ${wide==='xwide'?'xwide':wide==='wide'?'wide':''}">${html}</div>`;
+  $('modal').classList.add('open');
+}
+function closeModal(){ $('modal').classList.remove('open'); $('modal').innerHTML=''; }
+$('modal').addEventListener('click', e => { if(e.target===$('modal')) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+/* ============================================================
+   3) CHARTS (Canvas manual)
+   ============================================================ */
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function setupCanvas(cv){
+  const dpr = window.devicePixelRatio||1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function drawBarChart(cv, labels, values, color){
+  const {ctx,w,h} = setupCanvas(cv);
+  const pad = {t:18,r:12,b:32,l:48};
+  const cw = w-pad.l-pad.r, ch = h-pad.t-pad.b;
+  const max = Math.max(...values,1)*1.18;
+  const gridC = cssVar('--border'), textC = cssVar('--muted');
+  ctx.font = '600 10.5px Segoe UI, Tahoma, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(let i=0;i<=4;i++){
+    const y = pad.t + (ch/4)*i;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y);
+    ctx.strokeStyle = gridC; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = textC; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(max-(max/4)*i).toLocaleString('en-US'), pad.l-8, y);
+    ctx.textAlign = 'center';
+  }
+  const step = cw/labels.length;
+  const bw = Math.min(step*0.55, 42);
+  labels.forEach((lab,i)=>{
+    const x = pad.l + step*i + step/2;
+    const bh = (values[i]/max)*ch;
+    const y = pad.t + ch - bh;
+    const grad = ctx.createLinearGradient(0,y,0,y+bh);
+    grad.addColorStop(0,color); grad.addColorStop(1,color+'44');
+    ctx.beginPath();
+    const r = Math.min(6, bw/2);
+    ctx.moveTo(x-bw/2,y+bh); ctx.lineTo(x-bw/2,y+r);
+    ctx.quadraticCurveTo(x-bw/2,y,x-bw/2+r,y);
+    ctx.lineTo(x+bw/2-r,y);
+    ctx.quadraticCurveTo(x+bw/2,y,x+bw/2,y+r);
+    ctx.lineTo(x+bw/2,y+bh); ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.fillStyle = textC;
+    ctx.fillText(lab, x, h-13);
+  });
+}
+function drawDonut(cv, items){
+  const {ctx,w,h} = setupCanvas(cv);
+  const cx = w/2, cy = h/2, R = Math.min(w,h)/2-14, r = R*0.63;
+  const total = items.reduce((s,i)=>s+i.value,0)||1;
+  let ang = -Math.PI/2;
+  items.forEach(it=>{
+    const a = (it.value/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.arc(cx,cy,R,ang,ang+a); ctx.arc(cx,cy,r,ang+a,ang,true);
+    ctx.closePath(); ctx.fillStyle = it.color; ctx.fill();
+    ctx.strokeStyle = cssVar('--panel'); ctx.lineWidth = 3; ctx.stroke();
+    ang += a;
+  });
+  ctx.fillStyle = cssVar('--text');
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='800 22px Segoe UI, Tahoma, sans-serif';
+  ctx.fillText(total.toLocaleString('en-US'), cx, cy-4);
+  ctx.font='600 10.5px Segoe UI, Tahoma, sans-serif';
+  ctx.fillStyle = cssVar('--muted');
+  ctx.fillText('إجمالي', cx, cy+14);
+}
+
+/* ============================================================
+   4) VIEWS
+   ============================================================ */
+
+/* ---------- Dashboard ---------- */
+function viewDashboard(){
+  const total = DB.customers.length;
+  const active = DB.customers.filter(c=>c.status==='active').length;
+  const suspended = DB.customers.filter(c=>c.status==='suspended').length;
+  const now = new Date();
+  const mk = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const revenue = DB.invoices.filter(i=>i.status==='paid' && i.issue.startsWith(mk)).reduce((s,i)=>s+i.amount,0);
+  const openTickets = DB.tickets.filter(t=>t.status==='open'||t.status==='in_progress').length;
+  const overdueInv = DB.invoices.filter(i=>i.status!=='paid');
+  const dueAmount = overdueInv.reduce((s,i)=>s+i.amount,0);
+  const pppoeOnline = DB.pppoeSecrets.filter(p=>p.status==='online').length;
+  const eapActive = DB.eapUsers.filter(e=>e.status==='used').length;
+
+  const labels = [], vals = [];
+  for(let m=5;m>=0;m--){
+    const d = new Date(now.getFullYear(), now.getMonth()-m, 1);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    labels.push(d.toLocaleDateString('ar-EG',{month:'short'}));
+    vals.push(DB.invoices.filter(i=>i.status==='paid' && i.issue.startsWith(k)).reduce((s,i)=>s+i.amount,0));
+  }
+
+  const donut = DB.plans.map(p=>({label:p.name,color:p.color,value:DB.customers.filter(c=>c.planId===p.id).length})).filter(d=>d.value>0);
+  const soon = [...DB.customers].filter(c=>c.expiryDate).sort((a,b)=>a.expiryDate.localeCompare(b.expiryDate)).slice(0,6);
+  const recentAct = DB.activity.slice(0,6);
+
+  return `
+  <div class="smart-buttons">
+    <button class="smart-btn" data-act="nav" data-view="customers"><span>👥 المشتركون</span><span class="sb-val">${total}</span></button>
+    <button class="smart-btn" data-act="nav" data-view="pppoe"><span>📡 PPPoE نشط</span><span class="sb-val">${pppoeOnline}</span></button>
+    <button class="smart-btn" data-act="nav" data-view="eap"><span>🔑 EAP نشط</span><span class="sb-val">${eapActive}</span></button>
+    <button class="smart-btn" data-act="nav" data-view="invoices"><span>🧾 فواتير معلقة</span><span class="sb-val">${overdueInv.length}</span></button>
+    <button class="smart-btn" data-act="nav" data-view="tickets"><span>🎫 تذاكر مفتوحة</span><span class="sb-val">${openTickets}</span></button>
+    <button class="smart-btn" data-act="nav" data-view="contracts"><span>📄 عقود</span><span class="sb-val">${DB.contracts.length}</span></button>
+  </div>
+
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi" style="--c:var(--primary)">
+      <div class="kpi-top"><div class="kpi-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div></div>
+      <div class="kpi-val">${total}</div>
+      <div class="kpi-lbl">إجمالي المشتركين</div>
+      <div class="kpi-delta up">▲ ${active} نشط · ${suspended} موقوف</div>
+    </div>
+    <div class="kpi" style="--c:var(--success)">
+      <div class="kpi-top"><div class="kpi-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div></div>
+      <div class="kpi-val">${active}</div>
+      <div class="kpi-lbl">مشتركون نشطون</div>
+      <div class="kpi-delta up">▲ نسبة التفعيل ${total?Math.round(active/total*100):0}%</div>
+    </div>
+    <div class="kpi" style="--c:var(--accent)">
+      <div class="kpi-top"><div class="kpi-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
+      <div class="kpi-val" style="font-size:18px">${money(revenue)}</div>
+      <div class="kpi-lbl">إيرادات الشهر</div>
+      <div class="kpi-delta ${dueAmount?'down':'up'}">${dueAmount?'مستحقات: '+money(dueAmount):'لا مستحقات'}</div>
+    </div>
+    <div class="kpi" style="--c:var(--warn)">
+      <div class="kpi-top"><div class="kpi-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div></div>
+      <div class="kpi-val">${openTickets}</div>
+      <div class="kpi-lbl">تذاكر مفتوحة</div>
+      <div class="kpi-delta ${openTickets>4?'down':'up'}">${DB.tickets.length} تذكرة إجمالاً</div>
+    </div>
+  </div>
+
+  <div class="grid g-2-1" style="margin-bottom:14px">
+    <div class="card">
+      <div class="card-head"><h3>الإيرادات المحصّلة — آخر 6 أشهر</h3></div>
+      <div class="card-body"><div class="chart-box"><canvas id="chartRevenue"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>توزيع الباقات</h3></div>
+      <div class="card-body">
+        <div class="chart-box" style="height:180px"><canvas id="chartDonut"></canvas></div>
+        <div class="legend">${donut.map(d=>`<div class="legend-item"><span class="legend-dot" style="background:${d.color}"></span>${esc(d.label)} (${d.value})</div>`).join('')}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><h3>اشتراكات تنتهي قريباً</h3><div class="topbar-spacer"></div><button class="btn btn-ghost btn-sm" data-act="nav" data-view="customers">عرض الكل</button></div>
+      <div class="mini-list">${soon.map(c=>{const p=planById(c.planId);return `<div class="mini-item">
+        <div class="avatar" style="background:linear-gradient(135deg,${p.color},${p.color}99)">${esc(initials(c.name))}</div>
+        <div class="mi-main"><div class="mi-t">${esc(c.name)}</div><div class="mi-s">${esc(p.name)} · ينتهي ${fmtDate(c.expiryDate)}</div></div>
+        <span class="chip ${c.status}">${STATUS_AR[c.status]||c.status}</span>
+      </div>`;}).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>سجل النشاط</h3><div class="topbar-spacer"></div><button class="btn btn-ghost btn-sm" data-act="nav" data-view="activity">عرض الكل</button></div>
+      <div class="mini-list">${recentAct.map(a=>`<div class="mini-item">
+        <div class="avatar" style="background:var(--panel-3);color:var(--muted);font-size:9px">${esc(initials(a.user))}</div>
+        <div class="mi-main"><div class="mi-t">${esc(a.user)} — ${esc(a.action)}</div><div class="mi-s">${fmtDateTime(a.ts)}</div></div>
+      </div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+function afterDashboard(){
+  const rev = $('chartRevenue'), dn = $('chartDonut');
+  if(rev){
+    const now = new Date(), labels=[], vals=[];
+    for(let m=5;m>=0;m--){const d=new Date(now.getFullYear(),now.getMonth()-m,1);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;labels.push(d.toLocaleDateString('ar-EG',{month:'short'}));vals.push(DB.invoices.filter(i=>i.status==='paid'&&i.issue.startsWith(k)).reduce((s,i)=>s+i.amount,0));}
+    drawBarChart(rev, labels, vals, cssVar('--primary'));
+  }
+  if(dn){ drawDonut(dn, DB.plans.map(p=>({label:p.name,color:p.color,value:DB.customers.filter(c=>c.planId===p.id).length})).filter(d=>d.value>0)); }
+}
+
+/* ---------- Customers ---------- */
+function viewCustomers(){
+  const f = filters.customers;
+  let list = DB.customers.filter(c=>{
+    const okQ = !f.q || (c.name+c.phone+c.email+c.ip+c.ref).toLowerCase().includes(f.q.toLowerCase());
+    const okS = !f.status || c.status===f.status;
+    const okP = !f.plan || c.planId===f.plan;
+    return okQ && okS && okP;
+  });
+  const mode = subView.customers || 'list';
+
+  if(mode === 'kanban'){
+    const cols = ['active','suspended','pending'];
+    return `
+    ${customerToolbar(f, mode)}
+    <div class="kanban">
+      ${cols.map(col=>`
+        <div class="kanban-col">
+          <div class="kanban-col-head">
+            <span>${STATUS_AR[col]}</span>
+            <span class="k-count">${list.filter(c=>c.status===col).length}</span>
+          </div>
+          ${list.filter(c=>c.status===col).map(c=>{const p=planById(c.planId);return `
+            <div class="kanban-card" data-act="view-customer" data-id="${c.id}">
+              <div class="kc-title">${esc(c.name)}</div>
+              <div class="kc-sub">${esc(p.name)} · ${esc(c.phone)}</div>
+              <div class="kc-foot">
+                <span class="mono" style="font-size:10.5px;color:var(--muted)">${esc(c.ref)}</span>
+                <span style="font-size:11px;font-weight:800;color:${c.balance>0?'var(--danger)':'var(--success)'}">${c.balance>0?money(c.balance):'✓'}</span>
+              </div>
+            </div>`;}).join('')}
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  return `
+  ${customerToolbar(f, mode)}
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>المرجع</th><th>المشترك</th><th>الهاتف</th><th>الباقة</th><th>PPPoE</th><th>IP</th><th>ينتهي</th><th>الحالة</th><th>الرصيد</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${list.map(c=>{
+            const p = planById(c.planId);
+            const sec = DB.pppoeSecrets.find(s=>s.customerId===c.id);
+            return `<tr>
+              <td class="mono" style="font-weight:700;font-size:11px">${esc(c.ref)}</td>
+              <td><div class="cell-user">
+                <div class="avatar" style="background:linear-gradient(135deg,${p.color},${p.color}99)">${esc(initials(c.name))}</div>
+                <div><div class="nm">${esc(c.name)}</div><div class="sm">${esc(c.email||'—')}</div></div>
+              </div></td>
+              <td class="mono">${esc(c.phone)}</td>
+              <td><span style="font-weight:700;font-size:12px">${esc(p.name)}</span></td>
+              <td>${sec?`<span class="mono" style="font-size:11px">${esc(sec.username)}</span><br><span class="chip ${sec.status==='online'?'online':'offline'}" style="font-size:10px">${PPPOE_AR[sec.status]}</span>`:'<span style="color:var(--muted);font-size:11px">—</span>'}</td>
+              <td class="mono" style="font-size:11px">${esc(c.ip||'—')}</td>
+              <td style="font-size:11.5px">${fmtDate(c.expiryDate)}</td>
+              <td><span class="chip ${c.status}">${STATUS_AR[c.status]}</span></td>
+              <td style="font-weight:800;color:${c.balance>0?'var(--danger)':'var(--success)'}">${money(c.balance)}</td>
+              <td><div class="actions">
+                <button class="btn btn-ghost btn-icon" data-act="view-customer" data-id="${c.id}" title="عرض"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button class="btn btn-ghost btn-icon" data-act="edit-customer" data-id="${c.id}" title="تعديل"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button>
+                <button class="btn btn-danger btn-icon" data-act="del-customer" data-id="${c.id}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div></td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="10"><div class="empty"><div class="e-ico">🔍</div><h4>لا توجد نتائج</h4></div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div style="margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:600">عرض ${list.length} من ${DB.customers.length} مشترك</div>`;
+}
+function customerToolbar(f, mode){
+  return `
+  <div class="toolbar">
+    <div class="field search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" data-filter="cust-q" placeholder="بحث..." value="${esc(f.q)}">
+    </div>
+    <select data-filter="cust-status"><option value="">كل الحالات</option><option value="active" ${f.status==='active'?'selected':''}>نشط</option><option value="suspended" ${f.status==='suspended'?'selected':''}>موقوف</option><option value="pending" ${f.status==='pending'?'selected':''}>قيد التفعيل</option></select>
+    <select data-filter="cust-plan"><option value="">كل الباقات</option>${DB.plans.map(p=>`<option value="${p.id}" ${f.plan===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+    <div class="topbar-spacer"></div>
+    <div class="view-switch">
+      <button class="${mode==='list'?'on':''}" data-act="subview" data-view="customers" data-sub="list">📋 قائمة</button>
+      <button class="${mode==='kanban'?'on':''}" data-act="subview" data-view="customers" data-sub="kanban">🗂 كانبان</button>
+    </div>
+    <button class="btn btn-primary" data-act="add-customer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>مشترك جديد</button>
+  </div>`;
+}
+
+/* ---------- PPPoE ---------- */
+function viewPPPoE(){
+  const f = filters.pppoe;
+  let list = DB.pppoeSecrets.filter(s=>{
+    const c = custById(s.customerId);
+    const okQ = !f.q || (s.username+c.name+s.ip).toLowerCase().includes(f.q.toLowerCase());
+    const okS = !f.status || s.status===f.status;
+    return okQ && okS;
+  });
+  const online = DB.pppoeSecrets.filter(s=>s.status==='online').length;
+  const offline = DB.pppoeSecrets.filter(s=>s.status==='offline').length;
+  const disabled = DB.pppoeSecrets.filter(s=>s.status==='disabled').length;
+
+  return `
+  <div class="smart-buttons">
+    <div class="smart-btn"><span>🟢 متصل</span><span class="sb-val">${online}</span></div>
+    <div class="smart-btn"><span>⚪ غير متصل</span><span class="sb-val">${offline}</span></div>
+    <div class="smart-btn"><span>🔴 معطل</span><span class="sb-val">${disabled}</span></div>
+    <div class="smart-btn"><span>📦 Profiles</span><span class="sb-val">${DB.pppoeProfiles.length}</span></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="field search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" data-filter="pppoe-q" placeholder="بحث اسم المستخدم / IP / المشترك..." value="${esc(f.q)}">
+    </div>
+    <select data-filter="pppoe-status"><option value="">كل الحالات</option><option value="online" ${f.status==='online'?'selected':''}>متصل</option><option value="offline" ${f.status==='offline'?'selected':''}>غير متصل</option><option value="disabled" ${f.status==='disabled'?'selected':''}>معطل</option></select>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-primary" data-act="add-pppoe"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Secret جديد</button>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>المستخدم</th><th>المشترك</th><th>Profile</th><th>IP</th><th>MAC</th><th>الاستهلاك</th><th>آخر اتصال</th><th>الحالة</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${list.map(s=>{
+            const c = custById(s.customerId);
+            const pr = pppoeProfileById(s.profileId);
+            const total = s.bytesIn + s.bytesOut;
+            const fmtBytes = b => b>1e9 ? (b/1e9).toFixed(2)+' GB' : (b/1e6).toFixed(1)+' MB';
+            return `<tr>
+              <td class="mono" style="font-weight:800;font-size:11.5px">${esc(s.username)}</td>
+              <td>${esc(c.name)}</td>
+              <td><span style="font-size:11.5px;color:${pr.color};font-weight:700">${esc(pr.name)}</span><br><span style="font-size:10.5px;color:var(--muted)">↓${pr.rateDown} ↑${pr.rateUp}</span></td>
+              <td class="mono" style="font-size:11px">${esc(s.ip)}</td>
+              <td class="mono" style="font-size:10px">${esc(s.mac||'—')}</td>
+              <td style="font-size:11px;font-weight:700">${fmtBytes(total)}</td>
+              <td style="font-size:11px">${s.lastSeen?fmtDateTime(s.lastSeen):'—'}</td>
+              <td><span class="chip ${s.status==='online'?'online':s.status==='disabled'?'disabled':'offline'}">${PPPOE_AR[s.status]}</span></td>
+              <td><div class="actions">
+                <button class="btn btn-ghost btn-icon" data-act="toggle-pppoe" data-id="${s.id}" title="${s.status==='online'?'قطع':'تفعيل'}">
+                  ${s.status==='online'
+                    ?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/></svg>'
+                    :'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>'}
+                </button>
+                <button class="btn btn-danger btn-icon" data-act="del-pppoe" data-id="${s.id}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div></td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="9"><div class="empty"><div class="e-ico">📡</div><h4>لا توجد Secrets</h4></div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ---------- EAP / Hotspot ---------- */
+function viewEAP(){
+  const f = filters.eap;
+  let list = DB.eapUsers.filter(e=>{
+    const c = e.customerId ? custById(e.customerId) : null;
+    const okQ = !f.q || (e.username+(c?.name||'')).toLowerCase().includes(f.q.toLowerCase());
+    const okS = !f.status || e.status===f.status;
+    return okQ && okS;
+  });
+  const active = DB.eapUsers.filter(e=>e.status==='used').length;
+  const unused = DB.eapUsers.filter(e=>e.status==='unused').length;
+
+  return `
+  <div class="smart-buttons">
+    <div class="smart-btn"><span>🟢 مستخدم</span><span class="sb-val">${active}</span></div>
+    <div class="smart-btn"><span>⚪ غير مستخدم</span><span class="sb-val">${unused}</span></div>
+    <div class="smart-btn"><span>📦 Profiles</span><span class="sb-val">${DB.eapProfiles.length}</span></div>
+    <div class="smart-btn" data-act="print-vouchers" style="cursor:pointer"><span>🖨️ طباعة القسائم</span></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="field search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" data-filter="eap-q" placeholder="بحث اسم المستخدم / المشترك..." value="${esc(f.q)}">
+    </div>
+    <select data-filter="eap-status"><option value="">كل الحالات</option><option value="unused" ${f.status==='unused'?'selected':''}>غير مستخدم</option><option value="used" ${f.status==='used'?'selected':''}>مستخدم</option><option value="expired" ${f.status==='expired'?'selected':''}>منتهي</option></select>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-accent" data-act="gen-vouchers"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>توليد قسائم</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>مستخدمو EAP / Hotspot</h3></div>
+    <div class="card-body">
+      <div class="vouchers-grid">
+        ${list.map(e=>{
+          const c = e.customerId ? custById(e.customerId) : null;
+          const pr = eapProfileById(e.profileId);
+          return `<div class="voucher ${e.status==='used'?'used':''}" style="border-color:${pr.color}44">
+            <span class="v-badge" style="background:${e.status==='used'?'var(--warn-soft)':'var(--success-soft)'};color:${e.status==='used'?'var(--warn)':'var(--success)'}">${EAP_AR[e.status]}</span>
+            <div class="v-code">${esc(e.username)}</div>
+            <div class="v-meta">كلمة السر: <b>${esc(e.password)}</b></div>
+            <div class="v-meta">${esc(pr.name)} · ${pr.price} ${DB.settings.currency}</div>
+            ${c?`<div class="v-meta">👤 ${esc(c.name)}</div>`:''}
+            <div class="v-meta" style="margin-top:4px;font-size:10px">ينتهي: ${fmtDate(e.expiresAt)}</div>
+          </div>`;
+        }).join('') || `<div class="empty"><div class="e-ico">🔑</div><h4>لا توجد قسائم</h4></div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Plans ---------- */
+function viewPlans(){
+  return `
+  <div class="toolbar">
+    <div style="font-weight:700;color:var(--muted);font-size:12.5px">${DB.plans.length} باقة · ${DB.pppoeProfiles.length} PPPoE Profile · ${DB.eapProfiles.length} EAP Profile</div>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-primary" data-act="add-plan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>باقة جديدة</button>
+  </div>
+  <div class="grid g3">
+    ${DB.plans.map(p=>{
+      const count = DB.customers.filter(c=>c.planId===p.id).length;
+      return `<div class="plan-card" style="--c:${p.color}">
+        <div class="pc-bar"></div>
+        <div class="pc-type">${TYPE_AR[p.type]||p.type} · ${p.service.toUpperCase()}</div>
+        <div class="pc-name">${esc(p.name)}</div>
+        <div class="pc-speed">${p.speed} ميجابت/ث</div>
+        <div class="pc-price">${p.price} <small>${DB.settings.currency}/شهر</small></div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:600">👥 ${count} مشترك · إيراد ${money(count*p.price)}</div>
+        <div class="pc-foot">
+          <button class="btn btn-ghost btn-sm" data-act="edit-plan" data-id="${p.id}">تعديل</button>
+          <button class="btn btn-danger btn-sm" data-act="del-plan" data-id="${p.id}">حذف</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ---------- Invoices ---------- */
+function viewInvoices(){
+  const f = filters.invoices;
+  let list = DB.invoices.filter(i=>{
+    const c = custById(i.customerId);
+    const okQ = !f.q || (c.name+i.id+(i.ref||'')).toLowerCase().includes(f.q.toLowerCase());
+    const okS = !f.status || i.status===f.status;
+    return okQ && okS;
+  }).sort((a,b)=>b.issue.localeCompare(a.issue));
+  const totalPaid = list.filter(i=>i.status==='paid').reduce((s,i)=>s+i.amount,0);
+  const totalDue = list.filter(i=>i.status!=='paid').reduce((s,i)=>s+i.amount,0);
+
+  return `
+  <div class="smart-buttons">
+    <div class="smart-btn"><span>💰 مدفوع</span><span class="sb-val">${money(totalPaid)}</span></div>
+    <div class="smart-btn"><span>⏳ مستحق</span><span class="sb-val">${money(totalDue)}</span></div>
+    <div class="smart-btn"><span>🧾 إجمالي</span><span class="sb-val">${list.length}</span></div>
+  </div>
+  <div class="toolbar">
+    <div class="field search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-filter="inv-q" placeholder="بحث..." value="${esc(f.q)}"></div>
+    <select data-filter="inv-status"><option value="">كل الحالات</option><option value="paid" ${f.status==='paid'?'selected':''}>مدفوعة</option><option value="unpaid" ${f.status==='unpaid'?'selected':''}>غير مدفوعة</option><option value="overdue" ${f.status==='overdue'?'selected':''}>متأخرة</option></select>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-primary" data-act="new-invoice"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>فاتورة جديدة</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المرجع</th><th>المشترك</th><th>الباقة</th><th>المبلغ</th><th>الإصدار</th><th>الاستحقاق</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+          ${list.slice(0,80).map(i=>{
+            const c = custById(i.customerId);
+            const p = planById(i.planId);
+            return `<tr>
+              <td class="mono" style="font-weight:700;font-size:11px">${esc(i.ref||i.id)}</td>
+              <td><div class="cell-user"><div class="avatar" style="width:26px;height:26px;flex:0 0 26px;font-size:10px;background:linear-gradient(135deg,${p.color},${p.color}99)">${esc(initials(c.name))}</div><div class="nm">${esc(c.name)}</div></div></td>
+              <td>${esc(p.name)}</td>
+              <td style="font-weight:800">${money(i.amount)}</td>
+              <td>${fmtDate(i.issue)}</td>
+              <td>${fmtDate(i.due)}</td>
+              <td><span class="chip ${i.status}">${INV_AR[i.status]}</span></td>
+              <td><div class="actions">
+                ${i.status!=='paid'?`<button class="btn btn-ghost btn-sm" data-act="pay-invoice" data-id="${i.id}">تسديد</button>`:`<span style="font-size:11px;color:var(--muted)">${esc(i.method||'')}</span>`}
+                <button class="btn btn-danger btn-icon" data-act="del-invoice" data-id="${i.id}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div></td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="8"><div class="empty"><div class="e-ico">🧾</div><h4>لا توجد فواتير</h4></div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ---------- Tickets ---------- */
+function viewTickets(){
+  const f = filters.tickets;
+  let list = DB.tickets.filter(t=>{
+    const c = custById(t.customerId);
+    const okQ = !f.q || (t.subject+c.name).toLowerCase().includes(f.q.toLowerCase());
+    const okS = !f.status || t.status===f.status;
+    return okQ && okS;
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  const counts = {open:0,in_progress:0,resolved:0,closed:0};
+  DB.tickets.forEach(t=>counts[t.status]++);
+
+  return `
+  <div class="smart-buttons">
+    <div class="smart-btn" data-act="filter-ticket" data-status="open" style="cursor:pointer"><span>🔵 مفتوحة</span><span class="sb-val">${counts.open}</span></div>
+    <div class="smart-btn" data-act="filter-ticket" data-status="in_progress" style="cursor:pointer"><span>🟡 قيد المعالجة</span><span class="sb-val">${counts.in_progress}</span></div>
+    <div class="smart-btn" data-act="filter-ticket" data-status="resolved" style="cursor:pointer"><span>🟢 محلولة</span><span class="sb-val">${counts.resolved}</span></div>
+    <div class="smart-btn" data-act="filter-ticket" data-status="closed" style="cursor:pointer"><span>⚪ مغلقة</span><span class="sb-val">${counts.closed}</span></div>
+  </div>
+  <div class="toolbar">
+    <div class="field search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-filter="tk-q" placeholder="بحث في التذاكر..." value="${esc(f.q)}"></div>
+    <select data-filter="tk-status"><option value="">كل الحالات</option><option value="open" ${f.status==='open'?'selected':''}>مفتوحة</option><option value="in_progress" ${f.status==='in_progress'?'selected':''}>قيد المعالجة</option><option value="resolved" ${f.status==='resolved'?'selected':''}>تم الحل</option><option value="closed" ${f.status==='closed'?'selected':''}>مغلقة</option></select>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-primary" data-act="add-ticket"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>تذكرة جديدة</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المرجع</th><th>الموضوع</th><th>المشترك</th><th>التصنيف</th><th>الأولوية</th><th>التاريخ</th><th>المسؤول</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+          ${list.map(t=>{
+            const c = custById(t.customerId);
+            return `<tr>
+              <td class="mono" style="font-size:10.5px">${esc(t.ref||t.id)}</td>
+              <td><div style="font-weight:700;font-size:12px">${esc(t.subject)}</div></td>
+              <td>${esc(c.name)}</td>
+              <td><span style="font-size:11.5px;color:var(--muted);font-weight:600">${esc(t.category)}</span></td>
+              <td><span class="chip ${t.priority}">${PRIORITY_AR[t.priority]}</span></td>
+              <td style="font-size:11.5px">${fmtDate(t.date)}</td>
+              <td style="font-size:12px">${esc(t.assignee)}</td>
+              <td><select data-act="ticket-status" data-id="${t.id}" style="height:26px;font-size:11px;padding:0 6px;border-radius:5px">
+                <option value="open" ${t.status==='open'?'selected':''}>مفتوحة</option>
+                <option value="in_progress" ${t.status==='in_progress'?'selected':''}>قيد المعالجة</option>
+                <option value="resolved" ${t.status==='resolved'?'selected':''}>تم الحل</option>
+                <option value="closed" ${t.status==='closed'?'selected':''}>مغلقة</option>
+              </select></td>
+              <td><div class="actions">
+                <button class="btn btn-ghost btn-icon" data-act="view-ticket" data-id="${t.id}" title="عرض"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button class="btn btn-danger btn-icon" data-act="del-ticket" data-id="${t.id}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div></td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="9"><div class="empty"><div class="e-ico">🎫</div><h4>لا توجد تذاكر</h4></div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ---------- Contracts ---------- */
+function viewContracts(){
+  const f = filters.contracts;
+  let list = DB.contracts.filter(ct=>{
+    const c = custById(ct.customerId);
+    const okQ = !f.q || (c.name+ct.ref).toLowerCase().includes(f.q.toLowerCase());
+    return okQ;
+  }).sort((a,b)=>b.startDate.localeCompare(a.startDate));
+
+  return `
+  <div class="smart-buttons">
+    <div class="smart-btn"><span>📄 عقود سارية</span><span class="sb-val">${DB.contracts.filter(c=>c.status==='active').length}</span></div>
+    <div class="smart-btn"><span>📋 إجمالي العقود</span><span class="sb-val">${DB.contracts.length}</span></div>
+  </div>
+  <div class="toolbar">
+    <div class="field search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-filter="ct-q" placeholder="بحث بالاسم أو مرجع العقد..." value="${esc(f.q)}"></div>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-primary" data-act="add-contract"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>عقد جديد</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المرجع</th><th>المشترك</th><th>الباقة</th><th>تاريخ البداية</th><th>تاريخ النهاية</th><th>التوقيع</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+          ${list.map(ct=>{
+            const c = custById(ct.customerId);
+            const p = planById(ct.planId);
+            return `<tr>
+              <td class="mono" style="font-weight:700;font-size:11px">${esc(ct.ref)}</td>
+              <td><div class="cell-user"><div class="avatar" style="width:26px;height:26px;flex:0 0 26px;font-size:10px;background:linear-gradient(135deg,${p.color},${p.color}99)">${esc(initials(c.name))}</div><div class="nm">${esc(c.name)}</div></div></td>
+              <td>${esc(p.name)}</td>
+              <td>${fmtDate(ct.startDate)}</td>
+              <td>${fmtDate(ct.endDate)}</td>
+              <td style="font-size:11px">${fmtDate(ct.signedAt)}</td>
+              <td><span class="chip ${ct.status}">${ct.status==='active'?'ساري':'منتهي'}</span></td>
+              <td><div class="actions">
+                <button class="btn btn-ghost btn-sm" data-act="print-contract" data-id="${ct.id}">🖨️ طباعة</button>
+                <button class="btn btn-ghost btn-icon" data-act="view-contract" data-id="${ct.id}" title="معاينة"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button class="btn btn-danger btn-icon" data-act="del-contract" data-id="${ct.id}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+              </div></td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="8"><div class="empty"><div class="e-ico">📄</div><h4>لا توجد عقود</h4></div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ---------- Reports ---------- */
+function viewReports(){
+  const byPlan = DB.plans.map(p=>{
+    const subs = DB.customers.filter(c=>c.planId===p.id);
+    return {plan:p,count:subs.length,revenue:subs.length*p.price};
+  });
+  const maxRev = Math.max(...byPlan.map(b=>b.revenue),1);
+  const top = [...DB.customers].map(c=>({c,paid:DB.invoices.filter(i=>i.customerId===c.id&&i.status==='paid').reduce((s,i)=>s+i.amount,0)})).sort((a,b)=>b.paid-a.paid).slice(0,8);
+  const totalRevenue = DB.invoices.filter(i=>i.status==='paid').reduce((s,i)=>s+i.amount,0);
+  const arpu = DB.customers.length ? Math.round(totalRevenue/DB.customers.length) : 0;
+
+  return `
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi" style="--c:var(--success)"><div class="kpi-val" style="font-size:17px">${money(totalRevenue)}</div><div class="kpi-lbl">إجمالي الإيرادات</div></div>
+    <div class="kpi" style="--c:var(--primary)"><div class="kpi-val" style="font-size:17px">${money(arpu)}</div><div class="kpi-lbl">متوسط الإيراد/مشترك</div></div>
+    <div class="kpi" style="--c:var(--accent)"><div class="kpi-val">${DB.customers.length}</div><div class="kpi-lbl">مشترك مسجّل</div></div>
+    <div class="kpi" style="--c:var(--warn)"><div class="kpi-val">${DB.invoices.filter(i=>i.status!=='paid').length}</div><div class="kpi-lbl">فواتير معلقة</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><h3>الإيراد المتوقع حسب الباقة</h3></div>
+      <div class="card-body">
+        ${byPlan.map(b=>`
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px">
+              <span>${esc(b.plan.name)} <span style="color:var(--muted);font-weight:600">(${b.count})</span></span>
+              <span>${money(b.revenue)}</span>
+            </div>
+            <div style="height:8px;background:var(--panel-3);border-radius:99px;overflow:hidden">
+              <div style="height:100%;width:${(b.revenue/maxRev*100).toFixed(1)}%;background:${b.plan.color};border-radius:99px"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>أفضل المشتركين</h3></div>
+      <div class="mini-list">
+        ${top.map((t,i)=>`<div class="mini-item">
+          <div style="width:20px;font-weight:800;color:var(--muted);font-size:11px">${i+1}</div>
+          <div class="avatar" style="width:28px;height:28px;flex:0 0 28px;font-size:10.5px">${esc(initials(t.c.name))}</div>
+          <div class="mi-main"><div class="mi-t">${esc(t.c.name)}</div><div class="mi-s">${esc(planById(t.c.planId).name)}</div></div>
+          <div style="font-weight:800;font-size:12px;color:var(--success)">${money(t.paid)}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Activity Log ---------- */
+function viewActivity(){
+  return `
+  <div class="card">
+    <div class="card-head"><h3>سجل النشاط (Audit Log)</h3><div class="topbar-spacer"></div><span class="chip">${DB.activity.length} حدث</span></div>
+    <div class="mini-list">
+      ${DB.activity.slice(0,80).map(a=>`<div class="mini-item">
+        <div class="avatar" style="background:var(--panel-3);color:var(--muted);font-size:9.5px">${esc(initials(a.user))}</div>
+        <div class="mi-main">
+          <div class="mi-t">${esc(a.user)} <span style="color:var(--muted);font-weight:600">— ${esc(a.action)} · ${esc(a.entity)}</span></div>
+          <div class="mi-s">${esc(a.detail)} · ${fmtDateTime(a.ts)}</div>
+        </div>
+      </div>`).join('') || `<div class="empty"><div class="e-ico">📋</div><h4>لا يوجد نشاط بعد</h4></div>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- Settings ---------- */
+function viewSettings(){
+  const s = DB.settings;
+  return `
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><h3>بيانات الشركة (تظهر في العقود والفواتير)</h3></div>
+      <div class="card-body">
+        <form id="formSettings">
+          <div class="form-grid">
+            <div class="form-group full"><label>اسم الشركة (القانوني) *</label><input name="companyName" value="${esc(s.companyName)}" required></div>
+            <div class="form-group"><label>الاسم التجاري</label><input name="company" value="${esc(s.company)}"></div>
+            <div class="form-group"><label>السجل التجاري</label><input name="companyReg" value="${esc(s.companyReg||'')}"></div>
+            <div class="form-group"><label>الرقم الضريبي</label><input name="taxId" value="${esc(s.taxId||'')}"></div>
+            <div class="form-group"><label>العملة</label><input name="currency" value="${esc(s.currency)}" required></div>
+            <div class="form-group"><label>الهاتف</label><input name="phone" value="${esc(s.phone)}"></div>
+            <div class="form-group"><label>البريد</label><input name="email" type="email" value="${esc(s.email)}"></div>
+            <div class="form-group full"><label>العنوان</label><input name="address" value="${esc(s.address)}"></div>
+            <div class="form-group"><label>بادئة العقود</label><input name="contractPrefix" value="${esc(s.contractPrefix||'CT')}"></div>
+            <div class="form-group"><label>نص الشعار</label><input name="logoText" value="${esc(s.logoText||'')}"></div>
+          </div>
+          <div style="margin-top:16px"><button type="submit" class="btn btn-primary">حفظ التغييرات</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>البيانات والنسخ الاحتياطي</h3></div>
+      <div class="card-body">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.8">
+          جميع البيانات تُحفظ محلياً في متصفحك (localStorage). يمكنك تصدير نسخة احتياطية بصيغة JSON أو استعادتها.
+        </p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-ghost" data-act="export">⬇ تصدير</button>
+          <button class="btn btn-ghost" data-act="import">⬆ استيراد</button>
+          <button class="btn btn-danger" data-act="reset">🗑 إعادة تعيين</button>
+        </div>
+        <input type="file" id="fileImport" accept="application/json" style="display:none">
+        <div class="section-title">إحصائيات</div>
+        <div class="detail-grid">
+          <div class="detail-box"><div class="dl">المشتركون</div><div class="dv">${DB.customers.length}</div></div>
+          <div class="detail-box"><div class="dl">الباقات</div><div class="dv">${DB.plans.length}</div></div>
+          <div class="detail-box"><div class="dl">PPPoE Secrets</div><div class="dv">${DB.pppoeSecrets.length}</div></div>
+          <div class="detail-box"><div class="dl">EAP Users</div><div class="dv">${DB.eapUsers.length}</div></div>
+          <div class="detail-box"><div class="dl">الفواتير</div><div class="dv">${DB.invoices.length}</div></div>
+          <div class="detail-box"><div class="dl">العقود</div><div class="dv">${DB.contracts.length}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   5) MODALS
+   ============================================================ */
+function customerModal(id){
+  const c = id ? DB.customers.find(x=>x.id===id) : null;
+  showModal(`
+    <div class="modal-head"><h3>${c?'تعديل بيانات المشترك':'مشترك جديد'}</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <form id="formCustomer">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full"><label>الاسم الكامل <span class="req">*</span></label><input name="name" required value="${esc(c?.name||'')}"></div>
+          <div class="form-group"><label>الهاتف <span class="req">*</span></label><input name="phone" required value="${esc(c?.phone||'')}"></div>
+          <div class="form-group"><label>البريد</label><input name="email" type="email" value="${esc(c?.email||'')}"></div>
+          <div class="form-group full"><label>العنوان</label><input name="address" value="${esc(c?.address||'')}"></div>
+          <div class="form-group"><label>الباقة <span class="req">*</span></label><select name="planId" required>${DB.plans.map(p=>`<option value="${p.id}" ${c?.planId===p.id?'selected':''}>${esc(p.name)} — ${p.price} ${DB.settings.currency}</option>`).join('')}</select></div>
+          <div class="form-group"><label>الحالة</label><select name="status"><option value="active" ${c?.status==='active'?'selected':''}>نشط</option><option value="suspended" ${c?.status==='suspended'?'selected':''}>موقوف</option><option value="pending" ${c?.status==='pending'?'selected':''}>قيد التفعيل</option></select></div>
+          <div class="form-group"><label>عنوان IP</label><input name="ip" value="${esc(c?.ip||'')}"></div>
+          <div class="form-group"><label>MAC</label><input name="mac" value="${esc(c?.mac||'')}"></div>
+          <div class="form-group"><label>تاريخ الانتهاء</label><input name="expiryDate" type="date" value="${esc(c?.expiryDate||iso(addDays(new Date(),30)))}"></div>
+          <div class="form-group"><label>الرصيد المستحق</label><input name="balance" type="number" min="0" value="${c?.balance??0}"></div>
+          <div class="form-group"><label>تاريخ الانضمام</label><input name="joinDate" type="date" value="${esc(c?.joinDate||iso(new Date()))}"></div>
+          <div class="form-group full"><label>ملاحظات</label><textarea name="notes">${esc(c?.notes||'')}</textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button type="submit" class="btn btn-primary">${c?'حفظ':'إضافة'}</button><button type="button" class="btn btn-ghost" data-act="close">إلغاء</button></div>
+    </form>
+  `);
+  $('formCustomer').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = {name:f.get('name').trim(),phone:f.get('phone').trim(),email:f.get('email').trim(),address:f.get('address').trim(),planId:f.get('planId'),status:f.get('status'),ip:f.get('ip').trim(),mac:f.get('mac').trim(),expiryDate:f.get('expiryDate'),joinDate:f.get('joinDate'),balance:Number(f.get('balance'))||0,notes:f.get('notes').trim()};
+    if(c){ Object.assign(c,data); logActivity('update','customer','تحديث '+c.name); toast('تم التحديث'); }
+    else { const nc = {id:uid('C'),ref:'C'+String(1000+DB.customers.length),service:planById(data.planId).service,createdAt:new Date().toISOString(),...data}; DB.customers.push(nc); logActivity('create','customer','إضافة '+nc.name); toast('تمت الإضافة'); }
+    saveDB(); closeModal(); render();
+  });
+}
+
+function planModal(id){
+  const p = id ? DB.plans.find(x=>x.id===id) : null;
+  showModal(`
+    <div class="modal-head"><h3>${p?'تعديل الباقة':'باقة جديدة'}</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <form id="formPlan">
+      <div class="modal-body"><div class="form-grid">
+        <div class="form-group full"><label>اسم الباقة <span class="req">*</span></label><input name="name" required value="${esc(p?.name||'')}"></div>
+        <div class="form-group"><label>السرعة (Mbps) <span class="req">*</span></label><input name="speed" type="number" min="1" required value="${p?.speed??50}"></div>
+        <div class="form-group"><label>السعر <span class="req">*</span></label><input name="price" type="number" min="0" required value="${p?.price??100}"></div>
+        <div class="form-group"><label>النوع</label><select name="type"><option value="fiber" ${p?.type==='fiber'?'selected':''}>ألياف</option><option value="adsl" ${p?.type==='adsl'?'selected':''}>ADSL</option><option value="wireless" ${p?.type==='wireless'?'selected':''}>لاسلكي</option><option value="business" ${p?.type==='business'?'selected':''}>أعمال</option></select></div>
+        <div class="form-group"><label>الخدمة</label><select name="service"><option value="pppoe" ${p?.service==='pppoe'?'selected':''}>PPPoE</option><option value="eap" ${p?.service==='eap'?'selected':''}>EAP/Hotspot</option></select></div>
+        <div class="form-group"><label>اللون</label><input name="color" type="color" value="${p?.color||'#714B67'}" style="padding:3px;height:36px"></div>
+      </div></div>
+      <div class="modal-foot"><button type="submit" class="btn btn-primary">${p?'حفظ':'إضافة'}</button><button type="button" class="btn btn-ghost" data-act="close">إلغاء</button></div>
+    </form>
+  `);
+  $('formPlan').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = {name:f.get('name').trim(),speed:Number(f.get('speed')),price:Number(f.get('price')),type:f.get('type'),service:f.get('service'),color:f.get('color')};
+    if(p){ Object.assign(p,data); logActivity('update','plan','تحديث باقة '+p.name); toast('تم التحديث'); }
+    else { DB.plans.push({id:uid('P'),...data}); logActivity('create','plan','باقة جديدة '+data.name); toast('تمت الإضافة'); }
+    saveDB(); closeModal(); render();
+  });
+}
+
+function invoiceModal(){
+  showModal(`
+    <div class="modal-head"><h3>إصدار فاتورة جديدة</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <form id="formInvoice">
+      <div class="modal-body"><div class="form-grid">
+        <div class="form-group full"><label>المشترك <span class="req">*</span></label><select name="customerId" id="invCustomer" required>${DB.customers.map(c=>`<option value="${c.id}" data-price="${planById(c.planId).price}">${esc(c.name)} — ${esc(planById(c.planId).name)}</option>`).join('')}</select></div>
+        <div class="form-group"><label>المبلغ <span class="req">*</span></label><input name="amount" id="invAmount" type="number" min="0" required value="${planById(DB.customers[0]?.planId).price}"></div>
+        <div class="form-group"><label>تاريخ الإصدار</label><input name="issue" type="date" value="${iso(new Date())}"></div>
+        <div class="form-group"><label>الاستحقاق</label><input name="due" type="date" value="${iso(addDays(new Date(),14))}"></div>
+        <div class="form-group"><label>الحالة</label><select name="status"><option value="unpaid">غير مدفوعة</option><option value="paid">مدفوعة</option></select></div>
+      </div></div>
+      <div class="modal-foot"><button type="submit" class="btn btn-primary">إصدار</button><button type="button" class="btn btn-ghost" data-act="close">إلغاء</button></div>
+    </form>
+  `);
+  $('invCustomer')?.addEventListener('change', e=>{ $('invAmount').value = e.target.selectedOptions[0].dataset.price; });
+  $('formInvoice').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const cid = f.get('customerId');
+    const inv = {id:uid('INV'),ref:'INV/'+new Date().getFullYear()+'/'+String(3000+DB.invoices.length),customerId:cid,planId:custById(cid).planId,amount:Number(f.get('amount')),issue:f.get('issue'),due:f.get('due'),status:f.get('status'),method:f.get('status')==='paid'?'نقدي':null};
+    DB.invoices.push(inv);
+    logActivity('create','invoice','فاتورة '+inv.ref);
+    saveDB(); closeModal(); toast('تم إصدار الفاتورة'); render();
+  });
+}
+
+function ticketModal(){
+  showModal(`
+    <div class="modal-head"><h3>تذكرة دعم جديدة</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <form id="formTicket">
+      <div class="modal-body"><div class="form-grid">
+        <div class="form-group full"><label>الموضوع <span class="req">*</span></label><input name="subject" required></div>
+        <div class="form-group"><label>المشترك <span class="req">*</span></label><select name="customerId" required>${DB.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+        <div class="form-group"><label>التصنيف</label><select name="category"><option>انقطاع</option><option>أداء</option><option>فواتير</option><option>أجهزة</option><option>خدمات</option><option>تركيب</option><option>PPPoE</option><option>EAP</option></select></div>
+        <div class="form-group"><label>الأولوية</label><select name="priority"><option value="low">منخفضة</option><option value="medium" selected>متوسطة</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></div>
+        <div class="form-group"><label>المسؤول</label><select name="assignee"><option>الفريق الفني</option><option>قسم الشبكات</option><option>الدعم الفني</option></select></div>
+        <div class="form-group full"><label>الوصف</label><textarea name="desc"></textarea></div>
+      </div></div>
+      <div class="modal-foot"><button type="submit" class="btn btn-primary">إنشاء</button><button type="button" class="btn btn-ghost" data-act="close">إلغاء</button></div>
+    </form>
+  `);
+  $('formTicket').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const tk = {id:uid('TK'),ref:'TK/'+String(400+DB.tickets.length),subject:f.get('subject').trim(),customerId:f.get('customerId'),category:f.get('category'),priority:f.get('priority'),assignee:f.get('assignee'),desc:f.get('desc').trim(),status:'open',date:iso(new Date()),messages:[]};
+    DB.tickets.push(tk); logActivity('create','ticket','تذكرة '+tk.ref);
+    saveDB(); closeModal(); toast('تم إنشاء التذكرة'); render();
+  });
+}
+
+function pppoeModal(){
+  showModal(`
+    <div class="modal-head"><h3>Secret PPPoE جديد</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <form id="formPppoe">
+      <div class="modal-body"><div class="form-grid">
+        <div class="form-group full"><label>المشترك <span class="req">*</span></label><select name="customerId" required>${DB.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Username <span class="req">*</span></label><input name="username" required value="user${1000+DB.pppoeSecrets.length}"></div>
+        <div class="form-group"><label>Password <span class="req">*</span></label><input name="password" required value="${Math.random().toString(36).slice(2,10)}"></div>
+        <div class="form-group"><label>Profile</label><select name="profileId">${DB.pppoeProfiles.map(p=>`<option value="${p.id}">${esc(p.name)} — ${p.rateDown}/${p.rateUp}</option>`).join('')}</select></div>
+        <div class="form-group"><label>IP</label><input name="ip" value="10.10.1.${100+DB.pppoeSecrets.length}"></div>
+      </div></div>
+      <div class="modal-foot"><button type="submit" class="btn btn-primary">إنشاء</button><button type="button" class="btn btn-ghost" data-act="close">إلغاء</button></div>
+    </form>
+  `);
+  $('formPppoe').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const cid = f.get('customerId');
+    DB.pppoeSecrets.push({id:uid('PP'),customerId:cid,username:f.get('username').trim(),password:f.get('password').trim(),profileId:f.get('profileId'),service:'pppoe',ip:f.get('ip').trim(),mac:null,status:'online',lastSeen:new Date().toISOString(),bytesIn:0,bytesOut:0,createdAt:new Date().toISOString()});
+    logActivity('create','pppoe','Secret '+f.get('username'));
+    saveDB(); closeModal(); toast('تم إنشاء Secret'); render();
+  });
+}
+
+function genVouchersModal(){
+  showModal(`
+    <div class="modal-head"><h3>توليد قسائم EAP / Hotspot</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <form id="formVouchers">
+      <div class="modal-body"><div class="form-grid">
+        <div class="form-group"><label>العدد <span class="req">*</span></label><input name="count" type="number" min="1" max="100" value="10" required></div>
+        <div class="form-group"><label>Profile <span class="req">*</span></label><select name="profileId" required>${DB.eapProfiles.map(p=>`<option value="${p.id}">${esc(p.name)} — ${p.price} ${DB.settings.currency}</option>`).join('')}</select></div>
+        <div class="form-group"><label>بادئة المستخدم</label><input name="prefix" value="hs"></div>
+        <div class="form-group"><label>صلاحية (أيام)</label><input name="days" type="number" min="1" value="7"></div>
+      </div></div>
+      <div class="modal-foot"><button type="submit" class="btn btn-primary">توليد</button><button type="button" class="btn btn-ghost" data-act="close">إلغاء</button></div>
+    </form>
+  `);
+  $('formVouchers').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const n = Number(f.get('count'));
+    const prefix = f.get('prefix').trim();
+    const days = Number(f.get('days'));
+    const gen = [];
+    for(let i=0;i<n;i++){
+      const u = {id:uid('EU'),ref:'EAP-'+String(6000+DB.eapUsers.length+i),customerId:null,username:prefix+String(6000+DB.eapUsers.length+i),password:Math.random().toString(36).slice(2,8).toUpperCase(),profileId:f.get('profileId'),status:'unused',createdAt:new Date().toISOString(),expiresAt:addDays(new Date(),days).toISOString(),mac:null};
+      DB.eapUsers.push(u); gen.push(u);
+    }
+    logActivity('create','eap',`تم توليد ${n} قسيمة`);
+    saveDB(); closeModal(); toast(`تم توليد ${n} قسيمة`);
+    render();
+    setTimeout(()=>printVouchers(gen), 300);
+  });
+}
+
+function contractModal(){
+  showModal(`
+    <div class="modal-head"><h3>عقد جديد</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <form id="formContract">
+      <div class="modal-body"><div class="form-grid">
+        <div class="form-group full"><label>المشترك <span class="req">*</span></label><select name="customerId" required>${DB.customers.map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.ref)}</option>`).join('')}</select></div>
+        <div class="form-group"><label>الباقة</label><select name="planId">${DB.plans.map(p=>`<option value="${p.id}">${esc(p.name)} — ${p.price} ${DB.settings.currency}</option>`).join('')}</select></div>
+        <div class="form-group"><label>تاريخ البداية</label><input name="startDate" type="date" value="${iso(new Date())}"></div>
+        <div class="form-group"><label>تاريخ النهاية</label><input name="endDate" type="date" value="${iso(addDays(new Date(),365))}"></div>
+        <div class="form-group"><label>تاريخ التوقيع</label><input name="signedAt" type="date" value="${iso(new Date())}"></div>
+        <div class="form-group full"><label>ملاحظات</label><textarea name="notes"></textarea></div>
+      </div></div>
+      <div class="modal-foot"><button type="submit" class="btn btn-primary">إنشاء العقد</button><button type="button" class="btn btn-ghost" data-act="close">إلغاء</button></div>
+    </form>
+  `);
+  $('formContract').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const cid = f.get('customerId');
+    const c = custById(cid);
+    const ct = {id:uid('CT'),ref:DB.settings.contractPrefix+'/'+new Date().getFullYear()+'/'+String(200+DB.contracts.length),customerId:cid,planId:f.get('planId'),startDate:f.get('startDate'),endDate:f.get('endDate'),signedAt:f.get('signedAt'),status:'active',signedBy:c.name,notes:f.get('notes')};
+    DB.contracts.push(ct); logActivity('create','contract','عقد '+ct.ref);
+    saveDB(); closeModal(); toast('تم إنشاء العقد');
+    printContract(ct.id);
+  });
+}
+
+/* ---------- Customer Detail ---------- */
+function customerDetailModal(id){
+  const c = DB.customers.find(x=>x.id===id);
+  if(!c) return;
+  const p = planById(c.planId);
+  const invs = DB.invoices.filter(i=>i.customerId===id).sort((a,b)=>b.issue.localeCompare(a.issue)).slice(0,5);
+  const tks = DB.tickets.filter(t=>t.customerId===id).slice(0,4);
+  const sec = DB.pppoeSecrets.find(s=>s.customerId===id);
+  const ct = DB.contracts.find(x=>x.customerId===id);
+
+  showModal(`
+    <div class="modal-head"><h3>ملف المشترك — ${esc(c.ref)}</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <div class="modal-body">
+      <div class="smart-buttons" style="margin-bottom:14px">
+        <span class="chip ${c.status}">${STATUS_AR[c.status]}</span>
+        ${sec?`<span class="chip ${sec.status==='online'?'online':'offline'}">PPPoE: ${PPPOE_AR[sec.status]}</span>`:''}
+        <span class="chip">${esc(p.name)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:13px;margin-bottom:16px">
+        <div class="avatar" style="width:52px;height:52px;flex:0 0 52px;font-size:17px;border-radius:12px;background:linear-gradient(135deg,${p.color},${p.color}99)">${esc(initials(c.name))}</div>
+        <div>
+          <div style="font-size:16px;font-weight:800">${esc(c.name)}</div>
+          <div style="font-size:12px;color:var(--muted)">${esc(c.email||'—')}</div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-box"><div class="dl">الهاتف</div><div class="dv mono">${esc(c.phone)}</div></div>
+        <div class="detail-box"><div class="dl">العنوان</div><div class="dv">${esc(c.address||'—')}</div></div>
+        <div class="detail-box"><div class="dl">IP</div><div class="dv mono">${esc(c.ip||'—')}</div></div>
+        <div class="detail-box"><div class="dl">MAC</div><div class="dv mono" style="font-size:10.5px">${esc(c.mac||'—')}</div></div>
+        <div class="detail-box"><div class="dl">الانضمام</div><div class="dv">${fmtDate(c.joinDate)}</div></div>
+        <div class="detail-box"><div class="dl">الانتهاء</div><div class="dv">${fmtDate(c.expiryDate)}</div></div>
+        <div class="detail-box"><div class="dl">الرصيد</div><div class="dv" style="color:${c.balance>0?'var(--danger)':'var(--success)'}">${money(c.balance)}</div></div>
+        <div class="detail-box"><div class="dl">PPPoE</div><div class="dv mono" style="font-size:11px">${sec?esc(sec.username):'—'}</div></div>
+      </div>
+
+      ${ct?`<div class="section-title">العقد</div>
+      <div style="display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--panel-2);border-radius:7px;border:1px solid var(--border);margin-bottom:6px">
+        <div style="flex:1"><div style="font-weight:800;font-size:12px">${esc(ct.ref)}</div><div style="font-size:11px;color:var(--muted)">${fmtDate(ct.startDate)} — ${fmtDate(ct.endDate)}</div></div>
+        <button class="btn btn-ghost btn-sm" data-act="print-contract" data-id="${ct.id}">🖨️ طباعة</button>
+      </div>`:''}
+
+      <div class="section-title">الفواتير</div>
+      ${invs.length?`<div class="table-wrap" style="border:1px solid var(--border);border-radius:7px;overflow:hidden">
+        <table><thead><tr><th>المرجع</th><th>المبلغ</th><th>الإصدار</th><th>الحالة</th></tr></thead>
+        <tbody>${invs.map(i=>`<tr><td class="mono" style="font-size:10.5px">${esc(i.ref||i.id)}</td><td style="font-weight:700">${money(i.amount)}</td><td>${fmtDate(i.issue)}</td><td><span class="chip ${i.status}">${INV_AR[i.status]}</span></td></tr>`).join('')}</tbody></table>
+      </div>`:`<p style="font-size:11.5px;color:var(--muted)">لا توجد فواتير</p>`}
+
+      <div class="section-title">التذاكر</div>
+      ${tks.length?tks.map(t=>`<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div style="flex:1"><div style="font-weight:700;font-size:12px">${esc(t.subject)}</div><div style="font-size:10.5px;color:var(--muted)">${fmtDate(t.date)} · ${esc(t.category)}</div></div>
+        <span class="chip ${t.status}">${TICKET_AR[t.status]}</span>
+      </div>`).join(''):`<p style="font-size:11.5px;color:var(--muted)">لا توجد تذاكر</p>`}
+
+      <div class="section-title">Chatter (ملاحظات)</div>
+      <div class="chatter">
+        <div class="chatter-msg"><div class="av">م</div><div class="cm-body"><div class="cm-h">مدير النظام <span>${fmtDateTime(c.createdAt||new Date().toISOString())}</span></div><div class="cm-t">تم إنشاء ملف المشترك.</div></div></div>
+        <div class="chatter-msg"><div class="av">م</div><div class="cm-body"><div class="cm-h">مدير النظام <span>${fmtDateTime(new Date().toISOString())}</span></div><div class="cm-t">آخر تحديث للبيانات.</div></div></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" data-act="edit-customer" data-id="${c.id}">تعديل</button>
+      <button class="btn btn-ghost" data-act="close">إغلاق</button>
+    </div>
+  `, 'wide');
+}
+
+/* ---------- Ticket Detail ---------- */
+function ticketDetailModal(id){
+  const t = DB.tickets.find(x=>x.id===id);
+  if(!t) return;
+  const c = custById(t.customerId);
+  showModal(`
+    <div class="modal-head"><h3>تذكرة ${esc(t.ref||t.id)}</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px">${esc(t.subject)}</div>
+        <div class="smart-buttons">
+          <span class="chip ${t.status}">${TICKET_AR[t.status]}</span>
+          <span class="chip ${t.priority}">${PRIORITY_AR[t.priority]}</span>
+          <span class="chip">${esc(t.category)}</span>
+          <span style="font-size:11.5px;color:var(--muted)">${fmtDate(t.date)} · ${esc(t.assignee)}</span>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-box"><div class="dl">المشترك</div><div class="dv">${esc(c.name)}</div></div>
+        <div class="detail-box"><div class="dl">الهاتف</div><div class="dv mono">${esc(c.phone)}</div></div>
+      </div>
+      <div class="section-title">الوصف</div>
+      <p style="font-size:12.5px;color:var(--text);line-height:1.8">${esc(t.desc||'—')}</p>
+      <div class="section-title">المحادثة (Chatter)</div>
+      <div class="chatter">
+        ${(t.messages||[]).map(m=>`<div class="chatter-msg"><div class="av">${esc(initials(m.author))}</div><div class="cm-body"><div class="cm-h">${esc(m.author)} <span>${fmtDateTime(m.date)}</span></div><div class="cm-t">${esc(m.text)}</div></div></div>`).join('') || '<p style="font-size:11.5px;color:var(--muted)">لا رسائل بعد</p>'}
+      </div>
+      <div style="margin-top:12px;display:flex;gap:7px">
+        <input type="text" id="msgInput" placeholder="أضف رداً..." style="flex:1;height:34px;border:1px solid var(--border);border-radius:6px;padding:0 11px;background:var(--panel);outline:none;font-size:12.5px">
+        <button class="btn btn-primary" data-act="send-msg" data-id="${t.id}">إرسال</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <select data-act="ticket-status" data-id="${t.id}" style="height:34px">
+        <option value="open" ${t.status==='open'?'selected':''}>مفتوحة</option>
+        <option value="in_progress" ${t.status==='in_progress'?'selected':''}>قيد المعالجة</option>
+        <option value="resolved" ${t.status==='resolved'?'selected':''}>تم الحل</option>
+        <option value="closed" ${t.status==='closed'?'selected':''}>مغلقة</option>
+      </select>
+      <button class="btn btn-ghost" data-act="close">إغلاق</button>
+    </div>
+  `, 'wide');
+}
+
+/* ---------- Contract Print ---------- */
+function printContract(id){
+  const ct = DB.contracts.find(x=>x.id===id);
+  if(!ct) return;
+  const c = custById(ct.customerId);
+  const p = planById(ct.planId);
+  const s = DB.settings;
+
+  const html = `
+  <div class="contract-preview">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;font-family:'Segoe UI',sans-serif">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:#714B67">${esc(s.companyName)}</div>
+        <div style="font-size:10.5px;color:#555">${esc(s.companyReg||'')} · الرقم الضريبي: ${esc(s.taxId||'')}</div>
+        <div style="font-size:10.5px;color:#555">${esc(s.address)} · ${esc(s.phone)} · ${esc(s.email)}</div>
+      </div>
+      <div style="width:58px;height:58px;border-radius:10px;background:linear-gradient(135deg,#714B67,#875A7B);color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px">${esc(s.logoText||'NC')}</div>
+    </div>
+    <h1>عقد تقديم خدمة إنترنت</h1>
+    <div class="c-sub">رقم العقد: ${esc(ct.ref)} &nbsp;|&nbsp; تاريخ: ${fmtDate(ct.signedAt||ct.startDate)}</div>
+    <div class="c-line"></div>
+
+    <div style="margin-bottom:8px"><b style="font-family:'Segoe UI',sans-serif">الطرف الأول (مزود الخدمة):</b> ${esc(s.companyName)} — ${esc(s.address)}</div>
+    <div style="margin-bottom:8px"><b style="font-family:'Segoe UI',sans-serif">الطرف الثاني (المشترك):</b> ${esc(c.name)} — ${esc(c.address)} — هاتف: ${esc(c.phone)}</div>
+    <div class="c-line" style="border-top:1px dashed #999;margin:10px 0"></div>
+
+    <div class="c-row"><b>الباقة المتفق عليها:</b> ${esc(p.name)}</div>
+    <div class="c-row"><b>السرعة:</b> ${p.speed} ميجابت/ثانية</div>
+    <div class="c-row"><b>قيمة الاشتراك الشهري:</b> ${p.price} ${s.currency}</div>
+    <div class="c-row"><b>مدة العقد:</b> من ${fmtDate(ct.startDate)} إلى ${fmtDate(ct.endDate)}</div>
+    <div class="c-row"><b>تاريخ التوقيع:</b> ${fmtDate(ct.signedAt)}</div>
+
+    <div class="section-title" style="border-bottom:1px solid #333;color:#111;font-family:'Segoe UI',sans-serif;margin-top:18px">الشروط والأحكام</div>
+    <div class="c-article"><b>المادة 1:</b> يلتزم الطرف الأول بتقديم خدمة الإنترنت وفق الباقة المتفق عليها أعلاه وبالجودة المعتادة.</div>
+    <div class="c-article"><b>المادة 2:</b> يلتزم الطرف الثاني بسداد قيمة الاشتراك الشهري في الموعد المحدد، ويحق للطرف الأول إيقاف الخدمة عند التأخر عن السداد لأكثر من 15 يوماً.</div>
+    <div class="c-article"><b>المادة 3:</b> في حال رغبة الطرف الثاني في إلغاء العقد، يجب إشعار الطرف الأول كتابياً قبل 30 يوماً.</div>
+    <div class="c-article"><b>المادة 4:</b> لا يحق للطرف الثاني إعادة بيع أو مشاركة الخدمة مع أطراف ثالثة دون إذن كتابي.</div>
+    <div class="c-article"><b>المادة 5:</b> يتحمل الطرف الأول مسؤولية صيانة الأجهزة المملوكة له، بينما يتحمل الطرف الثاني مسؤولية الأجهزة المملوكة له.</div>
+    <div class="c-article"><b>المادة 6:</b> تُحل أي خلافات بين الطرفين ودياً، وفي حال تعذر ذلك يُلجأ إلى الجهات القضائية المختصة.</div>
+
+    <div class="c-sig">
+      <div><div class="sig-line">توقيع الطرف الأول</div><div style="margin-top:4px;color:#666">${esc(s.companyName)}</div></div>
+      <div><div class="sig-line">توقيع الطرف الثاني</div><div style="margin-top:4px;color:#666">${esc(c.name)}</div></div>
+    </div>
+
+    <div style="text-align:center;margin-top:28px;font-size:9.5px;color:#888;border-top:1px solid #ddd;padding-top:10px;font-family:'Segoe UI',sans-serif">
+      هذا العقد صادر إلكترونياً من نظام ${esc(s.company)} — NetCRM Pro · ${fmtDate(ct.signedAt)}
+    </div>
+  </div>`;
+
+  $('printArea').innerHTML = html;
+  $('printArea').style.display = 'block';
+  setTimeout(()=>{ window.print(); setTimeout(()=>{ $('printArea').style.display='none'; $('printArea').innerHTML=''; }, 400); }, 100);
+}
+
+function viewContractModal(id){
+  const ct = DB.contracts.find(x=>x.id===id);
+  if(!ct) return;
+  const c = custById(ct.customerId);
+  const p = planById(ct.planId);
+  const s = DB.settings;
+  showModal(`
+    <div class="modal-head"><h3>معاينة العقد ${esc(ct.ref)}</h3><button class="icon-btn" data-act="close">✕</button></div>
+    <div class="modal-body" style="background:var(--panel-3);padding:14px">
+      <div class="contract-preview">
+        <h1>عقد تقديم خدمة إنترنت</h1>
+        <div class="c-sub">رقم العقد: ${esc(ct.ref)}</div>
+        <div class="c-line"></div>
+        <div class="c-row"><b>الطرف الأول:</b> ${esc(s.companyName)}</div>
+        <div class="c-row"><b>الطرف الثاني:</b> ${esc(c.name)}</div>
+        <div class="c-row"><b>الباقة:</b> ${esc(p.name)}</div>
+        <div class="c-row"><b>السعر:</b> ${p.price} ${s.currency}/شهر</div>
+        <div class="c-row"><b>المدة:</b> ${fmtDate(ct.startDate)} — ${fmtDate(ct.endDate)}</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" data-act="print-contract" data-id="${ct.id}">🖨️ طباعة</button>
+      <button class="btn btn-ghost" data-act="close">إغلاق</button>
+    </div>
+  `, 'wide');
+}
+
+/* ---------- Print Vouchers ---------- */
+function printVouchers(list){
+  const s = DB.settings;
+  const html = `
+  <div style="background:#fff;padding:20px;direction:rtl;font-family:'Segoe UI',sans-serif">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-size:16px;font-weight:900;color:#714B67">${esc(s.companyName)}</div>
+      <div style="font-size:10.5px;color:#555">قسائم الإنترنت — Hotspot / EAP</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      ${list.map(u=>{
+        const pr = eapProfileById(u.profileId);
+        return `<div style="border:1.5px dashed #714B67;border-radius:7px;padding:10px;text-align:center;font-size:11px">
+          <div style="font-weight:900;color:#714B67;font-size:13px;font-family:monospace;letter-spacing:.6px">${esc(u.username)}</div>
+          <div style="font-size:9.5px;color:#666;margin-top:2px">كلمة السر: <b>${esc(u.password)}</b></div>
+          <div style="font-size:9px;color:#888;margin-top:4px">${esc(pr.name)} · ${pr.price} ${s.currency}</div>
+          <div style="font-size:8px;color:#aaa;margin-top:2px">ينتهي: ${fmtDate(u.expiresAt)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:9px;color:#888">NetCRM Pro · ${esc(s.company)}</div>
+  </div>`;
+  $('printArea').innerHTML = html;
+  $('printArea').style.display = 'block';
+  setTimeout(()=>{ window.print(); setTimeout(()=>{ $('printArea').style.display='none'; $('printArea').innerHTML=''; }, 400); }, 100);
+}
+
+function printAllVouchers(){
+  const list = DB.eapUsers.filter(u=>u.status==='unused');
+  if(!list.length){ toast('لا توجد قسائم غير مستخدمة', 'err'); return; }
+  printVouchers(list);
+}
+
+/* ============================================================
+   6) ROUTER & RENDER
+   ============================================================ */
+const META = {
+  dashboard: ['لوحة التحكم','نظرة عامة'],
+  customers: ['المشتركون','إدارة العملاء'],
+  contracts: ['العقود','إدارة العقود'],
+  pppoe: ['PPPoE','إدارة Secrets والجلسات'],
+  eap: ['EAP / Hotspot','قسائم ومستخدمو Hotspot'],
+  plans: ['الباقات','الباقات والأسعار'],
+  invoices: ['الفواتير','الفوترة والمدفوعات'],
+  tickets: ['التذاكر','الدعم الفني'],
+  reports: ['التقارير','التحليلات'],
+  activity: ['سجل النشاط','Audit Log'],
+  settings: ['الإعدادات','إعدادات النظام'],
+};
+
+function render(){
+  let html = '';
+  switch(route){
+    case 'dashboard': html = viewDashboard(); break;
+    case 'customers': html = viewCustomers(); break;
+    case 'contracts': html = viewContracts(); break;
+    case 'pppoe':     html = viewPPPoE();     break;
+    case 'eap':       html = viewEAP();       break;
+    case 'plans':     html = viewPlans();     break;
+    case 'invoices':  html = viewInvoices();  break;
+    case 'tickets':   html = viewTickets();   break;
+    case 'reports':   html = viewReports();   break;
+    case 'activity':  html = viewActivity();  break;
+    case 'settings':  html = viewSettings();  break;
+  }
+  $('content').innerHTML = html;
+
+  const m = META[route] || ['',''];
+  $('breadcrumbs').innerHTML = `<span class="bc">NetCRM</span><span class="sep">›</span><span class="bc cur">${m[0]}</span>`;
+
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === route));
+
+  $('badge-customers').textContent = DB.customers.length;
+  $('badge-invoices').textContent  = DB.invoices.filter(i=>i.status!=='paid').length;
+  $('badge-tickets').textContent   = DB.tickets.filter(t=>t.status==='open'||t.status==='in_progress').length;
+
+  if(route==='dashboard') afterDashboard();
+  if(route==='settings')  bindSettings();
+  $('sidebar').classList.remove('open');
+}
+
+/* ============================================================
+   7) EVENTS
+   ============================================================ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+
+  switch(act){
+    case 'nav': route = el.dataset.view; render(); break;
+    case 'subview': subView[el.dataset.view] = el.dataset.sub; render(); break;
+    case 'menu': $('sidebar').classList.toggle('open'); break;
+    case 'theme': {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur==='dark'?'light':'dark');
+      localStorage.setItem('isp_theme', cur==='dark'?'light':'dark');
+      if(route==='dashboard') setTimeout(afterDashboard,30);
+      break;
+    }
+    case 'close': closeModal(); break;
+    case 'filter-ticket': filters.tickets.status = el.dataset.status; render(); break;
+
+    case 'add-customer': customerModal(); break;
+    case 'edit-customer': customerModal(id); break;
+    case 'view-customer': customerDetailModal(id); break;
+    case 'del-customer':
+      if(confirm('حذف المشترك وكل بياناته المرتبطة؟')){
+        DB.customers = DB.customers.filter(c=>c.id!==id);
+        DB.invoices = DB.invoices.filter(i=>i.customerId!==id);
+        DB.tickets = DB.tickets.filter(t=>t.customerId!==id);
+        DB.pppoeSecrets = DB.pppoeSecrets.filter(s=>s.customerId!==id);
+        DB.contracts = DB.contracts.filter(c=>c.customerId!==id);
+        logActivity('delete','customer','حذف مشترك');
+        saveDB(); closeModal(); toast('تم الحذف'); render();
+      }
+      break;
+
+    case 'add-plan': planModal(); break;
+    case 'edit-plan': planModal(id); break;
+    case 'del-plan':
+      if(DB.customers.some(c=>c.planId===id)){ toast('لا يمكن الحذف — يوجد مشتركون','err'); break; }
+      if(confirm('حذف الباقة؟')){ DB.plans = DB.plans.filter(p=>p.id!==id); logActivity('delete','plan','حذف باقة'); saveDB(); toast('تم الحذف'); render(); }
+      break;
+
+    case 'new-invoice': invoiceModal(); break;
+    case 'pay-invoice': {
+      const inv = DB.invoices.find(i=>i.id===id);
+      if(inv){
+        inv.status='paid'; inv.method='نقدي';
+        const c = DB.customers.find(x=>x.id===inv.customerId);
+        if(c) c.balance = Math.max(0, c.balance - inv.amount);
+        DB.payments.push({id:uid('PMT'),invoiceId:inv.id,amount:inv.amount,date:new Date().toISOString(),method:'نقدي'});
+        logActivity('payment','invoice','تسديد '+inv.ref);
+        saveDB(); toast('تم تسجيل الدفع'); render();
+      }
+      break;
+    }
+    case 'del-invoice':
+      if(confirm('حذف الفاتورة؟')){ DB.invoices=DB.invoices.filter(i=>i.id!==id); logActivity('delete','invoice','حذف فاتورة'); saveDB(); toast('تم الحذف'); render(); }
+      break;
+
+    case 'add-ticket': ticketModal(); break;
+    case 'view-ticket': ticketDetailModal(id); break;
+    case 'del-ticket':
+      if(confirm('حذف التذكرة؟')){ DB.tickets=DB.tickets.filter(t=>t.id!==id); logActivity('delete','ticket','حذف تذكرة'); saveDB(); toast('تم الحذف'); render(); }
+      break;
+    case 'send-msg': {
+      const inp = $('msgInput');
+      const text = inp?.value.trim();
+      if(!text) break;
+      const t = DB.tickets.find(x=>x.id===id);
+      if(t){ t.messages = t.messages||[]; t.messages.push({id:uid('M'),author:'مدير النظام',date:new Date().toISOString(),text}); saveDB(); toast('تم الإرسال'); ticketDetailModal(id); }
+      break;
+    }
+
+    case 'add-pppoe': pppoeModal(); break;
+    case 'toggle-pppoe': {
+      const s = DB.pppoeSecrets.find(x=>x.id===id);
+      if(s){ s.status = s.status==='online'?'offline':'online'; s.lastSeen = s.status==='online'?new Date().toISOString():s.lastSeen; logActivity('update','pppoe','تغيير حالة '+s.username); saveDB(); toast(s.status==='online'?'تم التفعيل':'تم الإيقاف'); render(); }
+      break;
+    }
+    case 'del-pppoe':
+      if(confirm('حذف Secret؟')){ DB.pppoeSecrets = DB.pppoeSecrets.filter(s=>s.id!==id); logActivity('delete','pppoe','حذف secret'); saveDB(); toast('تم الحذف'); render(); }
+      break;
+
+    case 'gen-vouchers': genVouchersModal(); break;
+    case 'print-vouchers': printAllVouchers(); break;
+
+    case 'add-contract': contractModal(); break;
+    case 'view-contract': viewContractModal(id); break;
+    case 'print-contract': printContract(id); break;
+    case 'del-contract':
+      if(confirm('حذف العقد؟')){ DB.contracts=DB.contracts.filter(c=>c.id!==id); logActivity('delete','contract','حذف عقد'); saveDB(); toast('تم الحذف'); render(); }
+      break;
+
+    case 'export': {
+      const blob = new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `netcrm-backup-${iso(new Date())}.json`; a.click(); URL.revokeObjectURL(a.href);
+      toast('تم التصدير'); break;
+    }
+    case 'import': $('fileImport')?.click(); break;
+    case 'reset':
+      if(confirm('حذف كل البيانات وإعادة التهيئة؟')){ localStorage.removeItem(KEY); DB = loadDB(); logActivity('reset','system','إعادة تهيئة'); saveDB(); route='dashboard'; render(); toast('تمت إعادة التهيئة'); }
+      break;
+  }
+});
+
+/* Filters via data-filter */
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-filter]');
+  if(!el) return;
+  const f = el.dataset.filter;
+  const val = el.value;
+  const pos = el.selectionStart;
+  if(f==='cust-q') filters.customers.q = val;
+  else if(f==='inv-q') filters.invoices.q = val;
+  else if(f==='tk-q') filters.tickets.q = val;
+  else if(f==='ct-q') filters.contracts.q = val;
+  else if(f==='pppoe-q') filters.pppoe.q = val;
+  else if(f==='eap-q') filters.eap.q = val;
+  render();
+  const n = document.querySelector(`[data-filter="${f}"]`);
+  if(n){ n.focus(); n.setSelectionRange(pos,pos); }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-filter]');
+  if(el && el.tagName==='SELECT'){
+    const f = el.dataset.filter, val = el.value;
+    if(f==='cust-status') filters.customers.status=val;
+    else if(f==='cust-plan') filters.customers.plan=val;
+    else if(f==='inv-status') filters.invoices.status=val;
+    else if(f==='tk-status') filters.tickets.status=val;
+    else if(f==='pppoe-status') filters.pppoe.status=val;
+    else if(f==='eap-status') filters.eap.status=val;
+    render();
+    return;
+  }
+  const sel = e.target.closest('[data-act="ticket-status"]');
+  if(sel){
+    const t = DB.tickets.find(x=>x.id===sel.dataset.id);
+    if(t){ t.status = sel.value; logActivity('update','ticket','تحديث حالة تذكرة'); saveDB(); toast('تم التحديث','info'); render(); }
+  }
+});
+
+/* Settings form */
+function bindSettings(){
+  $('formSettings')?.addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = new FormData(e.target);
+    ['companyName','company','companyReg','taxId','currency','phone','email','address','contractPrefix','logoText'].forEach(k=>{
+      if(f.get(k)!==null) DB.settings[k] = f.get(k);
+    });
+    logActivity('update','settings','تحديث الإعدادات');
+    saveDB(); toast('تم الحفظ'); render();
+  });
+  $('fileImport')?.addEventListener('change', e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try{
+        const d = JSON.parse(ev.target.result);
+        if(!d.customers || !d.plans) throw 0;
+        DB = d; saveDB(); logActivity('import','system','استيراد بيانات'); toast('تم الاستيراد'); render();
+      }catch(err){ toast('ملف غير صالح','err'); }
+    };
+    r.readAsText(file);
+  });
+}
+
+/* Resize charts */
+let rz; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz = setTimeout(()=>{ if(route==='dashboard') afterDashboard(); },180); });
+
+/* INIT */
+(function init(){
+  const st = localStorage.getItem('isp_theme');
+  if(st) document.documentElement.setAttribute('data-theme', st);
+  DB = loadDB();
+  render();
+})();
 </script>
 </body>
 </html>
