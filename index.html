@@ -35,8 +35,12 @@
   --ok:#4cc995; --warn:#e8b04b; --bad:#ff8c7c; --idle:#9bb0bd;
   color-scheme:dark;
 }
+[hidden]{display:none!important}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{
+  margin:0;
+  min-height:100vh;
   background:var(--bg); color:var(--fg); font-family:var(--font); font-size:15px; line-height:1.65;
   direction:rtl;
   padding-left:max(16px,env(safe-area-inset-left,0px));
@@ -49,7 +53,8 @@ h1{font-size:1.55rem;font-weight:800}
 h2{font-size:1.2rem;font-weight:700}
 h3{font-size:1rem;font-weight:700}
 p{margin:0}
-.wrap{max-width:1180px;margin:0 auto}
+.wrap{width:100%;max-width:none;margin:0 auto}
+html,body{min-height:100%}
 .num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
 
 /* top bar */
@@ -60,7 +65,9 @@ p{margin:0}
 .who small{color:var(--muted);display:block;line-height:1.3}
 
 /* shell */
-.shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;align-items:start}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:1280px){.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 .nav{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;position:sticky;top:12px}
 .nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:start;background:none;border:0;border-radius:8px;padding:10px 12px;cursor:pointer;color:var(--muted);font-weight:500}
 .nav button:hover{background:var(--surface-2);color:var(--fg)}
@@ -152,6 +159,26 @@ td.desc{min-width:220px}
   .shell{grid-template-columns:minmax(0,1fr)}
   .nav{flex-direction:row;overflow-x:auto;position:static;padding:6px}
   .nav button{width:auto;white-space:nowrap;flex:0 0 auto}
+}
+@media (max-width:640px){
+  body{font-size:14.5px;padding-block:10px 32px}
+  h1{font-size:1.35rem}
+  .card{padding:14px}
+  .top{padding:10px 12px}
+  .top .who{width:100%;justify-content:space-between}
+  .head .btn{width:100%}
+  .actions .btn{flex:1 1 auto}
+  .tile .n{font-size:1.75rem}
+  .tablewrap{border:0;overflow:visible}
+  table{min-width:0}
+  table,thead,tbody,tr,td{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tr{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-bottom:10px;background:var(--surface)}
+  td{border:0;padding:6px 0;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:700;font-size:.82rem;flex:0 0 auto}
+  td.desc{min-width:0}
+  td:empty{display:none}
+  .modal{padding:16px;margin-top:2vh}
 }
 @media (prefers-reduced-motion:no-preference){
   .task,.tile{transition:border-color .15s}
@@ -321,8 +348,15 @@ function render(){
       <main id="main">${screens[screen]()}</main>
     </div></div>`;
   if(after[screen])after[screen]();
+  labelTables(app);
 }
 
+function labelTables(root){
+  (root||document).querySelectorAll('table').forEach(t=>{
+    const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.setAttribute('data-label',hs[i]||'')));
+  });
+}
 /* ---------- screens ---------- */
 const screens={};const after={};
 
@@ -358,7 +392,7 @@ function sentTasksHtml(){
 screens.add=()=>{
   const now=new Date();const nx=new Date(now.getTime()+36e5);
   return `<div class="head"><div><h1>إضافة مهمة</h1><p>أرسل المهمة فوراً أو حدد وقتاً لإرسالها تلقائياً.</p></div></div>
-  <form class="card form" data-form="addTask" id="addForm">
+  <div class="split"><form class="card form" data-form="addTask" id="addForm">
     <fieldset class="field"><legend>نوع المهمة</legend><div class="seg">
       <label><input type="radio" name="type" value="basic" checked><span>أساسية</span></label>
       <label><input type="radio" name="type" value="paid"><span>مدفوعة</span></label></div></fieldset>
@@ -387,7 +421,7 @@ screens.add=()=>{
     <div class="err" id="addErr"></div>
     <div class="actions"><button class="btn" type="submit" id="addBtn">إرسال المهمة</button></div>
   </form>
-  <section class="card"><h2>المهام المرسلة</h2><div id="sentTasks">${sentTasksHtml()}</div></section>`;
+  <section class="card"><h2>المهام المرسلة</h2><div id="sentTasks">${sentTasksHtml()}</div></section></div>`;
 };
 function syncAdd(){
   const f=$('#addForm');if(!f)return;
@@ -485,7 +519,7 @@ function smsLogHtml(){
 screens.sms=()=>{
   const now=new Date(),nx=new Date(now.getTime()+36e5);
   return `<div class="head"><div><h1>رسائل SMS</h1><p>أرسل رسالة لقسم كامل أو لموظف محدد، فوراً أو في وقت لاحق.</p></div></div>
-  <form class="card form" data-form="sms" id="smsForm">
+  <div class="split"><form class="card form" data-form="sms" id="smsForm">
     <div class="field"><label for="mTarget">المستلم</label><select id="mTarget" name="to">
       <option value="finance">كل المالية</option><option value="hr">كل الموارد البشرية</option><option value="tech">كل الفنيين</option><option value="user">خاص (موظف محدد)</option></select></div>
     <div class="field" id="mUserField" hidden><label for="mUser">الموظف</label><select id="mUser" name="user">${S.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
@@ -500,7 +534,7 @@ screens.sms=()=>{
     <div class="actions"><button class="btn" type="submit" id="smsBtn">إرسال الرسالة</button></div>
   </form>
   <section class="card"><h2>سجل الرسائل</h2><div id="smsLog">${smsLogHtml()}</div>
-  <p class="hint" style="margin-top:10px">هذا نموذج للواجهة. الإرسال الفعلي يتطلب ربط النظام بمزود خدمة رسائل.</p></section>`;
+  <p class="hint" style="margin-top:10px">هذا نموذج للواجهة. الإرسال الفعلي يتطلب ربط النظام بمزود خدمة رسائل.</p></section></div>`;
 };
 function syncSms(){
   const f=$('#smsForm');if(!f)return;
@@ -696,6 +730,7 @@ function tick(){
   if(!ME())return;
   if($('#sentTasks'))$('#sentTasks').innerHTML=sentTasksHtml();
   if($('#smsLog'))$('#smsLog').innerHTML=smsLogHtml();
+  labelTables(document);
   if((screen==='dash'||screen==='view'||screen==='mine')&&!$('#modalRoot').innerHTML)render();
 }
 setInterval(tick,5000);
