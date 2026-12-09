@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نظام المهام - افريقية راسكوم</title>
-    <!-- استخدام Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
@@ -35,10 +34,16 @@
                 <button onclick="login()" class="w-full brand-bg text-white py-2 rounded font-bold hover:bg-blue-800 transition">تسجيل الدخول</button>
             </div>
             <p id="login-error" class="text-red-500 text-sm mt-3 hide">رقم الهاتف أو كلمة المرور غير صحيحة</p>
+            
+            <!-- تلميح للحسابات التجريبية -->
+            <div class="mt-4 text-xs text-gray-500 text-right bg-gray-50 p-2 rounded">
+                <p class="font-bold mb-1">حسابات تجريبية (كلمة المرور 123):</p>
+                <p>أدمن: 111 | اتش ار: 222 | مالي: 333 | فني: 444</p>
+            </div>
         </div>
     </div>
 
-    <!-- ================= النظام الرئيسي (يظهر بعد الدخول) ================= -->
+    <!-- ================= النظام الرئيسي ================= -->
     <div id="main-system" class="hide flex h-screen">
         
         <!-- القائمة الجانبية -->
@@ -48,7 +53,7 @@
                 <p id="sidebar-user-role" class="text-xs mt-1 text-blue-200"></p>
             </div>
             <nav class="flex-1 p-4 space-y-2 overflow-y-auto" id="sidebar-nav">
-                <!-- سيتم توليد الروابط هنا بناءً على الصلاحيات -->
+                <!-- سيتم توليد الروابط هنا -->
             </nav>
             <div class="p-4 border-t">
                 <div class="mb-4 text-sm">
@@ -60,9 +65,7 @@
         </aside>
 
         <!-- منطقة المحتوى -->
-        <main class="flex-1 p-8 overflow-y-auto" id="main-content">
-            <!-- سيتم تحميل الشاشات هنا -->
-        </main>
+        <main class="flex-1 p-8 overflow-y-auto" id="main-content"></main>
     </div>
 
     <!-- ================= سكربت النظام ================= -->
@@ -79,12 +82,8 @@
                 ];
                 localStorage.setItem('users', JSON.stringify(users));
             }
-            if (!localStorage.getItem('tasks')) {
-                localStorage.setItem('tasks', JSON.stringify([]));
-            }
-            if (!localStorage.getItem('sms')) {
-                localStorage.setItem('sms', JSON.stringify([]));
-            }
+            if (!localStorage.getItem('tasks')) localStorage.setItem('tasks', JSON.stringify([]));
+            if (!localStorage.getItem('sms')) localStorage.setItem('sms', JSON.stringify([]));
         }
         initData();
 
@@ -107,7 +106,7 @@
                 document.getElementById('main-system').classList.remove('hide');
                 document.getElementById('login-error').classList.add('hide');
                 setupSidebar();
-                navigate('dashboard'); // الدخول للشاشة الرئيسية
+                navigate('dashboard');
             } else {
                 document.getElementById('login-error').classList.remove('hide');
             }
@@ -121,21 +120,13 @@
             document.getElementById('login-pass').value = '';
         }
 
-        function hasRole(role) {
-            return currentUser && currentUser.roles.includes(role);
-        }
+        function hasRole(role) { return currentUser && currentUser.roles.includes(role); }
 
-        // دالة التحقق من الصلاحيات
         function canAccess(screen) {
-            if (hasRole('admin')) return true; // الأدمن يرى كل شيء
-            
-            if (screen === 'employees') return false; // لا أحد غير الأدمن يرى الموظفين
-            
-            if (screen === 'add-task') {
-                // المالي لا يرى إضافة المهام
-                return hasRole('hr'); 
-            }
-            return true; // باقي الشاشات متاحة للجميع
+            if (hasRole('admin')) return true; 
+            if (screen === 'employees') return false; 
+            if (screen === 'add-task') return hasRole('hr'); 
+            return true; 
         }
 
         // --- [3] إعداد القائمة الجانبية ---
@@ -152,11 +143,8 @@
             let html = '';
             
             html += `<button onclick="navigate('dashboard')" class="w-full text-right p-2 rounded hover:bg-gray-100 font-bold">الرئيسية والإحصائيات</button>`;
-            
-            if (canAccess('view-tasks')) {
-                html += `<button onclick="navigate('view-tasks')" class="w-full text-right p-2 rounded hover:bg-gray-100 font-bold">عرض المهام</button>`;
-            }
-            html += `<button onclick="navigate('my-tasks')" class="w-full text-right p-2 rounded hover:bg-gray-100 font-bold">مهامي (قيد الإنجاز)</button>`;
+            html += `<button onclick="navigate('view-tasks')" class="w-full text-right p-2 rounded hover:bg-gray-100 font-bold">عرض المهام (للقبول)</button>`;
+            html += `<button onclick="navigate('my-tasks')" class="w-full text-right p-2 rounded hover:bg-gray-100 font-bold text-blue-700">مهامي</button>`;
             
             if (canAccess('add-task')) {
                 html += `<button onclick="navigate('add-task')" class="w-full text-right p-2 rounded hover:bg-gray-100 font-bold brand-color">+ إضافة مهمة جديدة</button>`;
@@ -177,14 +165,14 @@
             nav.innerHTML = html;
         }
 
-        // --- [4] التنقل بين الشاشات وتحميلها ---
+        // --- [4] التنقل بين الشاشات ---
         function navigate(screen) {
             if (!canAccess(screen)) {
                 alert('ليس لديك صلاحية للوصول لهذه الشاشة');
                 return;
             }
             const content = document.getElementById('main-content');
-            content.innerHTML = ''; // تفريغ المحتوى
+            content.innerHTML = ''; 
 
             switch(screen) {
                 case 'dashboard': renderDashboard(content); break;
@@ -200,12 +188,11 @@
 
         // ================= [الشاشات] =================
 
-        // 1. الشاشة الرئيسية (الإحصائيات)
         function renderDashboard(container) {
             const tasks = getTasks();
             const myTasks = tasks.filter(t => t.assignedTo === currentUser.id);
             
-            const completed = myTasks.filter(t => t.status === 'completed').length;
+            const completed = myTasks.filter(t => t.status === 'completed' || t.status === 'archived').length;
             const inProgress = myTasks.filter(t => t.status === 'in-progress').length;
             const pending = tasks.filter(t => t.status === 'pending' && (t.scope === 'general' || t.targetUserId === currentUser.id)).length;
 
@@ -228,7 +215,6 @@
             `;
         }
 
-        // 2. شاشة عرض المهام (للقبول)
         function renderViewTasks(container) {
             const tasks = getTasks().filter(t => t.status === 'pending' && (t.scope === 'general' || t.targetUserId === currentUser.id));
             
@@ -255,40 +241,67 @@
             container.innerHTML = html;
         }
 
-        // 3. شاشة مهامي (قيد الإنجاز)
+        // 3. شاشة مهامي (خاصة بكل موظف)
         function renderMyTasks(container) {
-            const tasks = getTasks().filter(t => t.assignedTo === currentUser.id && t.status === 'in-progress');
-            
-            let html = `<h1 class="text-2xl font-bold mb-6 brand-color">مهامي قيد الإنجاز</h1>`;
-            
-            if (tasks.length === 0) {
-                html += `<p class="text-gray-500 bg-white p-6 rounded shadow text-center">ليس لديك مهام قيد الإنجاز حالياً.</p>`;
-            } else {
-                html += `<div class="space-y-4">`;
-                tasks.forEach(t => {
-                    html += `
-                        <div class="bg-white p-5 rounded-xl shadow flex justify-between items-center">
-                            <div>
-                                <h3 class="font-bold text-lg">${t.title}</h3>
-                                <p class="text-gray-600 text-sm">${t.desc}</p>
-                                <span class="text-xs text-red-500 mt-2 block">ينتهي في: ${t.dueDate || 'غير محدد'}</span>
+            const tasks = getTasks().filter(t => t.assignedTo === currentUser.id);
+            const inProgress = tasks.filter(t => t.status === 'in-progress');
+            const completed = tasks.filter(t => t.status === 'completed' || t.status === 'archived');
+
+            let html = `<h1 class="text-2xl font-bold mb-6 brand-color">مهامي</h1>`;
+
+            // قسم قيد الإنجاز
+            html += `
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold mb-4 text-blue-700">قيد الإنجاز</h2>
+                    ${inProgress.length === 0 ? '<p class="text-gray-500 bg-white p-4 rounded shadow text-center">لا توجد مهام قيد الإنجاز.</p>' : ''}
+                    <div class="space-y-4">
+                        ${inProgress.map(t => `
+                            <div class="bg-white p-5 rounded-xl shadow flex justify-between items-center border-r-4 border-blue-400">
+                                <div>
+                                    <h3 class="font-bold text-lg">${t.title}</h3>
+                                    <p class="text-gray-600 text-sm">${t.desc}</p>
+                                    <span class="text-xs text-red-500 mt-2 block">ينتهي في: ${t.dueDate || 'غير محدد'}</span>
+                                </div>
+                                <button onclick="completeTask(${t.id})" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition">تم الإنجاز</button>
                             </div>
-                            <button onclick="completeTask(${t.id})" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition">تم الإنجاز</button>
-                        </div>
-                    `;
-                });
-                html += `</div>`;
-            }
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // قسم المنجزة
+            html += `
+                <div>
+                    <h2 class="text-xl font-bold mb-4 text-green-700">المهام المنجزة (خاصتي)</h2>
+                    ${completed.length === 0 ? '<p class="text-gray-500 bg-white p-4 rounded shadow text-center">لا توجد مهام منجزة.</p>' : ''}
+                    <div class="bg-white rounded-xl shadow overflow-hidden">
+                        <table class="w-full text-right">
+                            <thead class="bg-gray-100 border-b">
+                                <tr>
+                                    <th class="p-3">المهمة</th>
+                                    <th class="p-3">النوع</th>
+                                    <th class="p-3">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${completed.map(t => `
+                                    <tr class="border-b">
+                                        <td class="p-3 font-bold">${t.title}</td>
+                                        <td class="p-3"><span class="text-xs px-2 py-1 rounded bg-gray-100">${t.type === 'paid' ? 'مدفوعة' : 'أساسية'}</span></td>
+                                        <td class="p-3">${t.status === 'archived' ? '<span class="text-red-500 font-bold">مؤرشفة</span>' : '<span class="text-green-600 font-bold">منجزة</span>'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
             container.innerHTML = html;
         }
 
-        // 4. شاشة إضافة مهمة (للأدمن والاتش ار)
         function renderAddTask(container) {
             const users = getUsers();
-            const techs = users.filter(u => u.roles.includes('tech'));
-            const finances = users.filter(u => u.roles.includes('finance'));
-            const hrs = users.filter(u => u.roles.includes('hr'));
-
+            
             container.innerHTML = `
                 <h1 class="text-2xl font-bold mb-6 brand-color">إضافة مهمة جديدة</h1>
                 <div class="bg-white p-6 rounded-xl shadow max-w-2xl">
@@ -351,51 +364,61 @@
                     </div>
                 </div>
             `;
-            updateEmployeeList(); // تحديث القائمة الأولية
+            updateEmployeeList(); 
         }
 
-        // 5. شاشة المهام المنجزة والأرشيف
+        // 5. شاشة المهام المنجزة والأرشيف (مع الفلترة حسب الصلاحيات)
         function renderCompletedTasks(container) {
-            const tasks = getTasks().filter(t => t.status === 'completed' || t.status === 'archived');
+            const allTasks = getTasks().filter(t => t.status === 'completed' || t.status === 'archived');
             const users = getUsers();
 
-            let html = `
-                <h1 class="text-2xl font-bold mb-6 brand-color">المهام المنجزة والأرشيف</h1>
-                
-                <!-- الفلاتر -->
-                <div class="bg-white p-4 rounded-xl shadow mb-6 flex flex-wrap gap-4 items-end">
-                    <div>
-                        <label class="block text-xs font-bold mb-1">الموظف</label>
-                        <select id="filter-emp" class="border p-2 rounded text-sm">
-                            <option value="">الكل</option>
-                            ${users.map(u => `<option value="${u.id}">${u.name}</option>`).join('')}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold mb-1">من تاريخ</label>
-                        <input type="date" id="filter-from" class="border p-2 rounded text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold mb-1">إلى تاريخ</label>
-                        <input type="date" id="filter-to" class="border p-2 rounded text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold mb-1">نوع المهمة</label>
-                        <select id="filter-type" class="border p-2 rounded text-sm">
-                            <option value="">الكل</option>
-                            <option value="basic">أساسية</option>
-                            <option value="paid">مدفوعة</option>
-                        </select>
-                    </div>
-                    <button onclick="applyFilters()" class="brand-bg text-white px-4 py-2 rounded text-sm">تصفية</button>
-                    <button onclick="archiveSelected()" class="bg-gray-800 text-white px-4 py-2 rounded text-sm hover:bg-gray-900">أرشفة المحدد</button>
-                </div>
+            // تحديد الصلاحيات
+            const isPrivileged = hasRole('admin') || hasRole('finance') || hasRole('hr'); // من يرى مهام الجميع
+            const canArchive = hasRole('admin') || hasRole('finance'); // من يملك زر الأرشفة
 
+            let html = `
+                <h1 class="text-2xl font-bold mb-6 brand-color">المهام المنجزة ${isPrivileged ? '(عرض شامل)' : '(خاصتي)'}</h1>
+            `;
+
+            // إظهار الفلاتر فقط للإدارة
+            if (isPrivileged) {
+                html += `
+                    <div class="bg-white p-4 rounded-xl shadow mb-6 flex flex-wrap gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">الموظف</label>
+                            <select id="filter-emp" class="border p-2 rounded text-sm">
+                                <option value="">الكل</option>
+                                ${users.map(u => `<option value="${u.id}">${u.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">من تاريخ</label>
+                            <input type="date" id="filter-from" class="border p-2 rounded text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">إلى تاريخ</label>
+                            <input type="date" id="filter-to" class="border p-2 rounded text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">نوع المهمة</label>
+                            <select id="filter-type" class="border p-2 rounded text-sm">
+                                <option value="">الكل</option>
+                                <option value="basic">أساسية</option>
+                                <option value="paid">مدفوعة</option>
+                            </select>
+                        </div>
+                        <button onclick="applyFilters()" class="brand-bg text-white px-4 py-2 rounded text-sm">تصفية</button>
+                        ${canArchive ? `<button onclick="archiveSelected()" class="bg-gray-800 text-white px-4 py-2 rounded text-sm hover:bg-gray-900">أرشفة المحدد</button>` : ''}
+                    </div>
+                `;
+            }
+
+            html += `
                 <div class="bg-white rounded-xl shadow overflow-hidden">
                     <table class="w-full text-right">
                         <thead class="bg-gray-100 border-b">
                             <tr>
-                                <th class="p-3">تحديد</th>
+                                ${canArchive ? '<th class="p-3">تحديد</th>' : ''}
                                 <th class="p-3">المهمة</th>
                                 <th class="p-3">الموظف</th>
                                 <th class="p-3">النوع</th>
@@ -403,7 +426,7 @@
                             </tr>
                         </thead>
                         <tbody id="completed-table-body">
-                            ${generateCompletedRows(tasks)}
+                            ${generateCompletedRows(allTasks, isPrivileged, canArchive)}
                         </tbody>
                     </table>
                 </div>
@@ -493,7 +516,7 @@
                                     <td class="p-3 font-bold">${u.name}</td>
                                     <td class="p-3">${u.phone}</td>
                                     <td class="p-3 text-sm">
-                                        ${u.roles.map(r => `<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs ml-1">${r}</span>`).join('')}
+                                        ${u.roles.map(r => `<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs ml-1">${r === 'tech' ? 'فني' : r === 'finance' ? 'مالي' : r === 'hr' ? 'اتش ار' : 'أدمن'}</span>`).join('')}
                                     </td>
                                     <td class="p-3">
                                         <button onclick="editEmployee(${u.id})" class="text-blue-600 hover:underline text-sm font-bold">تعديل / دمج</button>
@@ -506,7 +529,6 @@
             `;
         }
 
-        // 8. شاشة الملف الشخصي (لكل المستخدمين)
         function renderProfile(container) {
             container.innerHTML = `
                 <h1 class="text-2xl font-bold mb-6 brand-color">حسابي الشخصي</h1>
@@ -530,35 +552,22 @@
             `;
         }
 
-        // ================= [الوظائف المنطقية (Logic)] =================
+        // ================= [الوظائف المنطقية] =================
 
-        // قبول المهمة
         function acceptTask(id) {
             let tasks = getTasks();
-            tasks = tasks.map(t => {
-                if (t.id === id) {
-                    return { ...t, status: 'in-progress', assignedTo: currentUser.id };
-                }
-                return t;
-            });
+            tasks = tasks.map(t => t.id === id ? { ...t, status: 'in-progress', assignedTo: currentUser.id } : t);
             localStorage.setItem('tasks', JSON.stringify(tasks));
-            navigate('view-tasks'); // إعادة تحميل الشاشة
+            navigate('view-tasks'); 
         }
 
-        // إنجاز المهمة
         function completeTask(id) {
             let tasks = getTasks();
-            tasks = tasks.map(t => {
-                if (t.id === id) {
-                    return { ...t, status: 'completed', completedAt: new Date().toISOString() };
-                }
-                return t;
-            });
+            tasks = tasks.map(t => t.id === id ? { ...t, status: 'completed', completedAt: new Date().toISOString() } : t);
             localStorage.setItem('tasks', JSON.stringify(tasks));
-            navigate('my-tasks'); // إعادة تحميل الشاشة
+            navigate('my-tasks'); 
         }
 
-        // دوال شاشة إضافة مهمة
         function toggleTaskTarget() {
             const scope = document.getElementById('task-scope').value;
             const div = document.getElementById('task-target-div');
@@ -587,23 +596,14 @@
             const scheduleTime = document.getElementById('task-schedule-time').value;
             
             let targetUserId = null;
-            if (scope === 'private') {
-                targetUserId = parseInt(document.getElementById('task-user').value);
-            }
+            if (scope === 'private') targetUserId = parseInt(document.getElementById('task-user').value);
 
-            if (!title || !desc) {
-                alert('يرجى ملء جميع الحقول المطلوبة');
-                return;
-            }
+            if (!title || !desc) return alert('يرجى ملء جميع الحقول المطلوبة');
 
             const newTask = {
-                id: Date.now(),
-                title, desc, type, scope, targetUserId,
-                status: 'pending', // pending, in-progress, completed, archived
-                createdBy: currentUser.id,
-                assignedTo: null,
-                sendType,
-                scheduleTime: sendType === 'scheduled' ? scheduleTime : null,
+                id: Date.now(), title, desc, type, scope, targetUserId,
+                status: 'pending', createdBy: currentUser.id, assignedTo: null,
+                sendType, scheduleTime: sendType === 'scheduled' ? scheduleTime : null,
                 createdAt: new Date().toISOString()
             };
 
@@ -615,13 +615,23 @@
             navigate('dashboard');
         }
 
-        // دوال شاشة المهام المنجزة
-        function generateCompletedRows(tasks) {
-            return tasks.map(t => {
+        // دوال المهام المنجزة
+        function generateCompletedRows(tasks, isPrivileged, canArchive) {
+            let filtered = tasks;
+            if (!isPrivileged) {
+                // الفني يرى فقط مهامه
+                filtered = tasks.filter(t => t.assignedTo === currentUser.id);
+            }
+
+            if (filtered.length === 0) {
+                return `<tr><td colspan="${canArchive ? 5 : 4}" class="p-4 text-center text-gray-500">لا توجد مهام منجزة.</td></tr>`;
+            }
+
+            return filtered.map(t => {
                 const emp = getUsers().find(u => u.id === t.assignedTo);
                 return `
                     <tr class="border-b hover:bg-gray-50">
-                        <td class="p-3"><input type="checkbox" class="archive-checkbox" value="${t.id}" ${t.status === 'archived' ? 'disabled' : ''}></td>
+                        ${canArchive ? `<td class="p-3"><input type="checkbox" class="archive-checkbox" value="${t.id}" ${t.status === 'archived' ? 'disabled' : ''}></td>` : ''}
                         <td class="p-3 font-bold">${t.title}</td>
                         <td class="p-3">${emp ? emp.name : 'غير معروف'}</td>
                         <td class="p-3"><span class="text-xs px-2 py-1 rounded bg-gray-100">${t.type === 'paid' ? 'مدفوعة' : 'أساسية'}</span></td>
@@ -644,7 +654,10 @@
             if (from) tasks = tasks.filter(t => new Date(t.completedAt) >= new Date(from));
             if (to) tasks = tasks.filter(t => new Date(t.completedAt) <= new Date(to));
 
-            document.getElementById('completed-table-body').innerHTML = generateCompletedRows(tasks);
+            const isPrivileged = hasRole('admin') || hasRole('finance') || hasRole('hr');
+            const canArchive = hasRole('admin') || hasRole('finance');
+
+            document.getElementById('completed-table-body').innerHTML = generateCompletedRows(tasks, isPrivileged, canArchive);
         }
 
         function archiveSelected() {
@@ -654,19 +667,14 @@
             let tasks = getTasks();
             const idsToArchive = Array.from(checkboxes).map(cb => parseInt(cb.value));
 
-            tasks = tasks.map(t => {
-                if (idsToArchive.includes(t.id)) {
-                    return { ...t, status: 'archived' };
-                }
-                return t;
-            });
-
+            tasks = tasks.map(t => idsToArchive.includes(t.id) ? { ...t, status: 'archived' } : t);
             localStorage.setItem('tasks', JSON.stringify(tasks));
-            navigate('completed-tasks'); // إعادة تحميل الشاشة
+            
+            navigate('completed-tasks'); 
             alert('تمت أرشفة المهام المحددة بنجاح');
         }
 
-        // دوال شاشة SMS
+        // دوال SMS
         function toggleSMSTarget() {
             const target = document.getElementById('sms-target').value;
             const div = document.getElementById('sms-user-div');
@@ -683,8 +691,7 @@
 
             const sms = getSMS();
             sms.unshift({
-                id: Date.now(),
-                target, userId: target === 'private' ? parseInt(user) : null,
+                id: Date.now(), target, userId: target === 'private' ? parseInt(user) : null,
                 desc, time, sentBy: currentUser.id
             });
             localStorage.setItem('sms', JSON.stringify(sms));
@@ -693,7 +700,7 @@
             navigate('dashboard');
         }
 
-        // دوال إدارة الموظفين (للأدمن)
+        // دوال الموظفين
         function showAddEmployeeForm() {
             document.getElementById('add-employee-form').classList.remove('hide');
         }
@@ -704,9 +711,7 @@
             const pass = document.getElementById('emp-pass').value;
             const roles = Array.from(document.querySelectorAll('.emp-role:checked')).map(cb => cb.value);
 
-            if (!name || !phone || !pass || roles.length === 0) {
-                return alert('يرجى ملء جميع البيانات وتحديد صلاحية واحدة على الأقل');
-            }
+            if (!name || !phone || !pass || roles.length === 0) return alert('يرجى ملء جميع البيانات وتحديد صلاحية واحدة على الأقل');
 
             const users = getUsers();
             if (users.find(u => u.phone === phone)) return alert('رقم الهاتف مستخدم بالفعل');
@@ -720,7 +725,6 @@
             const users = getUsers();
             const user = users.find(u => u.id === id);
             
-            // نافذة تعديل بسيطة (Prompt) لتسهيل الكود في ملف واحد
             const newName = prompt('اسم الموظف:', user.name);
             const newRoles = prompt('الصلاحيات (افصل بينها بفاصلة: tech, finance, hr, admin)', user.roles.join(', '));
             
@@ -732,22 +736,15 @@
             }
         }
 
-        // تحديث الملف الشخصي
         function updateProfile() {
             const name = document.getElementById('prof-name').value;
             const phone = document.getElementById('prof-phone').value;
             const pass = document.getElementById('prof-pass').value;
 
             let users = getUsers();
-            users = users.map(u => {
-                if (u.id === currentUser.id) {
-                    return { ...u, name, phone, pass: pass ? pass : u.pass };
-                }
-                return u;
-            });
-
+            users = users.map(u => u.id === currentUser.id ? { ...u, name, phone, pass: pass ? pass : u.pass } : u);
             localStorage.setItem('users', JSON.stringify(users));
-            // تحديث الجلسة الحالية
+            
             currentUser = users.find(u => u.id === currentUser.id);
             setupSidebar();
             alert('تم تحديث البيانات بنجاح');
